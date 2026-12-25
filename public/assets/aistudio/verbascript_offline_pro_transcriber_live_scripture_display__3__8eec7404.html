@@ -1,0 +1,3542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#09090B" id="metaThemeColor" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="VerbaScript" />
+  <meta name="description" content="Offline-ready monochrome transcriber and live preacher scripture display for desktop and mobile." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2309090B'/%3E%3Cg stroke='%23FFFFFF' stroke-width='4.5' stroke-linecap='round'%3E%3Cpath d='M12 32h4M22 22v20M32 14v36M42 24v16M52 32h-4'/%3E%3C/g%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2309090B'/%3E%3Cg stroke='%23FFFFFF' stroke-width='4.5' stroke-linecap='round'%3E%3Cpath d='M12 32h4M22 22v20M32 14v36M42 24v16M52 32h-4'/%3E%3C/g%3E%3C/svg%3E" />
+  <title>VerbaScript — Offline Pro Transcriber &amp; Live Scripture Display</title>
+  <style>
+    :root {
+      --bg: #FAFAFA;
+      --surface: #FFFFFF;
+      --surface-alt: #F4F4F5;
+      --ink: #09090B;
+      --ink-soft: #27272A;
+      --muted: #52525B;
+      --border: #E4E4E7;
+      --border-strong: #A1A1AA;
+      --invert-bg: #09090B;
+      --invert-fg: #FFFFFF;
+      --invert-hover: #27272A;
+      --hit-bg: #E4E4E7;
+      --hit-fg: #09090B;
+      --hit-active-bg: #09090B;
+      --hit-active-fg: #FFFFFF;
+      --shadow: 0 1px 2px rgba(9, 9, 11, 0.04), 0 4px 12px rgba(9, 9, 11, 0.03);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-serif: Georgia, Cambria, "Times New Roman", Times, serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    html.dark {
+      --bg: #09090B;
+      --surface: #111113;
+      --surface-alt: #18181B;
+      --ink: #FAFAFA;
+      --ink-soft: #E4E4E7;
+      --muted: #A1A1AA;
+      --border: #27272A;
+      --border-strong: #52525B;
+      --invert-bg: #FFFFFF;
+      --invert-fg: #09090B;
+      --invert-hover: #E4E4E7;
+      --hit-bg: #3F3F46;
+      --hit-fg: #FAFAFA;
+      --hit-active-bg: #FFFFFF;
+      --hit-active-fg: #09090B;
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.18s ease, color 0.18s ease;
+    }
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+    .hidden { display: none !important; }
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; overflow: hidden;
+      clip: rect(0,0,0,0); white-space: nowrap;
+    }
+
+    /* Scrollbars */
+    .scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .scroll::-webkit-scrollbar-track { background: transparent; }
+    .scroll::-webkit-scrollbar-thumb { background: rgba(113,113,122,0.3); border-radius: 999px; }
+    .scroll::-webkit-scrollbar-thumb:hover { background: rgba(113,113,122,0.55); }
+
+    /* Top Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1600px;
+      margin: 0 auto;
+      padding: 0 16px;
+      height: 58px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: var(--invert-bg);
+      color: var(--invert-fg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .brand-title {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .brand-sub {
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 2px 6px;
+      border-radius: 5px;
+      border: 1px solid var(--ink);
+      background: var(--invert-bg);
+      color: var(--invert-fg);
+    }
+    .badge-outline {
+      background: transparent;
+      color: var(--ink);
+      border-color: var(--border-strong);
+    }
+
+    /* Mode Tabs */
+    .mode-tabs {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      padding: 3px;
+      border-radius: 10px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      overflow-x: auto;
+    }
+    .mode-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 7px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .mode-btn:hover { color: var(--ink); }
+    .mode-btn.active {
+      background: var(--invert-bg);
+      color: var(--invert-fg);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .btn:hover:not(:disabled) {
+      background: var(--surface-alt);
+      border-color: var(--border-strong);
+    }
+    .btn:disabled { opacity: 0.38; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--invert-bg);
+      color: var(--invert-fg);
+      border-color: var(--invert-bg);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--invert-hover);
+      border-color: var(--invert-hover);
+    }
+    .btn-strong {
+      border-color: var(--ink);
+      background: var(--surface);
+      color: var(--ink);
+    }
+    .btn-strong:hover:not(:disabled) {
+      background: var(--invert-bg);
+      color: var(--invert-fg);
+    }
+    .btn-sm { padding: 4px 8px; font-size: 11px; }
+    .btn-icon { padding: 6px; }
+    .header-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+
+    /* Main Grid */
+    .workspace {
+      max-width: 1600px;
+      margin: 0 auto;
+      padding: 16px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+    @media (min-width: 1024px) {
+      .workspace {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      }
+      .right-col {
+        position: sticky;
+        top: 74px;
+        max-height: calc(100vh - 90px);
+      }
+    }
+    .left-col { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+    .right-col {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 460px;
+    }
+
+    /* Card */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .card-compact {
+      padding: 10px 14px;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .section-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .section-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .section-desc {
+      margin: 3px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    /* Live Preacher Auto-Scripture Banner */
+    .preacher-banner {
+      border: 1.5px solid var(--ink);
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .preacher-banner-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .preacher-ref {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .preacher-verse-text {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 16px;
+      line-height: 1.6;
+      color: var(--ink);
+    }
+    .preacher-verse-text sup {
+      font-family: var(--font-sans);
+      font-size: 10px;
+      font-weight: 800;
+      margin-right: 3px;
+      color: var(--muted);
+    }
+    .cue-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--invert-bg);
+      color: var(--invert-fg);
+    }
+
+    /* Inputs */
+    .field-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    .input, .select, .textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--ink);
+      font-size: 12px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--ink);
+    }
+    .textarea {
+      font-size: 13px;
+      line-height: 1.6;
+      resize: vertical;
+      min-height: 180px;
+    }
+    .title-input {
+      border: none;
+      background: transparent;
+      font-size: 14px;
+      font-weight: 700;
+      outline: none;
+      width: 100%;
+      padding: 2px 0;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    @media (min-width: 560px) { .grid-2 { grid-template-columns: 1fr 1fr; } }
+    .grid-3 { display: grid; grid-template-columns: 2fr 1fr auto; gap: 8px; }
+    .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .row-nowrap { display: flex; align-items: center; gap: 6px; }
+    .stats { display: flex; align-items: center; gap: 12px; font-size: 11px; color: var(--muted); font-family: var(--font-mono); }
+
+    /* Status Pill & Waveform */
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--surface-alt);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+    .status-pill.live {
+      background: var(--invert-bg);
+      color: var(--invert-fg);
+      border-color: var(--invert-bg);
+    }
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--muted);
+    }
+    .status-pill.live .status-dot {
+      background: var(--invert-fg);
+      animation: pulse 1.1s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(1.25); }
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .spin { animation: spin 0.9s linear infinite; }
+
+    .wave-wrap {
+      position: relative;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #09090B;
+    }
+    #waveformCanvas { display: block; width: 100%; height: 108px; }
+    .wave-meta-tl {
+      position: absolute; top: 8px; left: 10px;
+      display: flex; align-items: center; gap: 10px;
+      font-family: var(--font-mono); font-size: 11px; color: #FAFAFA;
+    }
+    .wave-meta-br {
+      position: absolute; bottom: 7px; right: 10px;
+      font-size: 10px; color: #A1A1AA;
+    }
+
+    .interim-box {
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      background: var(--surface-alt);
+      min-height: 70px;
+    }
+    .interim-head {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+      color: var(--muted); margin-bottom: 4px;
+    }
+    .interim-text {
+      margin: 0; font-size: 14px; line-height: 1.5; color: var(--ink);
+    }
+    .interim-text.muted { color: var(--muted); font-style: italic; }
+
+    .notice-box {
+      border: 1px solid var(--ink);
+      background: var(--surface-alt);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    /* Dropzone */
+    .dropzone {
+      border: 2px dashed var(--border-strong);
+      border-radius: var(--radius);
+      padding: 24px 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .dropzone:hover, .dropzone.drag {
+      border-color: var(--ink);
+      background: var(--surface-alt);
+    }
+
+    /* Transcript Right Pane */
+    .right-header {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .search-wrap { position: relative; flex: 1; min-width: 140px; }
+    .search-wrap .input { padding-left: 30px; padding-right: 48px; }
+    .search-icon {
+      position: absolute; left: 9px; top: 50%; transform: translateY(-50%);
+      color: var(--muted); pointer-events: none;
+    }
+    .search-count {
+      position: absolute; right: 9px; top: 50%; transform: translateY(-50%);
+      font-family: var(--font-mono); font-size: 10px; color: var(--muted);
+    }
+    .transcript-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-height: 260px;
+    }
+    .seg-card {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      border-radius: 10px;
+      padding: 11px 12px;
+      transition: border-color 0.15s ease;
+    }
+    .seg-card:hover { border-color: var(--border-strong); }
+    .seg-card.active {
+      border-color: var(--ink);
+      box-shadow: 0 0 0 1px var(--ink);
+    }
+    .seg-top {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; margin-bottom: 6px;
+    }
+    .seg-time {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 5px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      cursor: pointer;
+    }
+    .seg-time:hover { background: var(--invert-bg); color: var(--invert-fg); border-color: var(--invert-bg); }
+    .seg-speaker {
+      font-size: 12px;
+      font-weight: 700;
+      outline: none;
+    }
+    .seg-text {
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: var(--ink);
+      word-break: break-word;
+    }
+    .manual-bar {
+      padding: 10px 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 8px;
+      background: var(--surface);
+      border-radius: 0 0 var(--radius) var(--radius);
+    }
+
+    /* Inline Scripture & Search Hits */
+    .scripture-inline {
+      color: var(--ink);
+      background: var(--surface);
+      border-bottom: 1.5px solid var(--ink);
+      padding: 0 4px;
+      border-radius: 3px;
+      cursor: pointer;
+      font-weight: 700;
+      transition: all 0.12s ease;
+    }
+    .scripture-inline:hover {
+      background: var(--invert-bg);
+      color: var(--invert-fg);
+    }
+    .chip-ref {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      border: 1px solid var(--ink);
+      background: var(--surface);
+      color: var(--ink);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.12s ease;
+    }
+    .chip-ref:hover { background: var(--invert-bg); color: var(--invert-fg); }
+    mark.hit {
+      background: var(--hit-bg);
+      color: var(--hit-fg);
+      padding: 0 2px;
+      border-radius: 3px;
+      font-weight: 600;
+    }
+    mark.hit.active {
+      background: var(--hit-active-bg);
+      color: var(--hit-active-fg);
+    }
+
+    .quick-bar {
+      display: flex; align-items: center; gap: 6px;
+      overflow-x: auto; padding-bottom: 2px;
+    }
+    .quick-label {
+      font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+      color: var(--muted); white-space: nowrap;
+    }
+
+    .empty-state {
+      flex: 1; display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      text-align: center; padding: 36px 20px; color: var(--muted);
+    }
+    .empty-icon {
+      width: 44px; height: 44px; border-radius: 12px;
+      border: 1px solid var(--border); background: var(--surface-alt);
+      display: flex; align-items: center; justify-content: center; margin-bottom: 10px;
+    }
+
+    /* Dropdown */
+    .dropdown-wrap { position: relative; }
+    .dropdown {
+      position: absolute; right: 0; top: calc(100% + 4px);
+      width: 165px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.12);
+      padding: 4px;
+      z-index: 35;
+    }
+    .dropdown button {
+      width: 100%; text-align: left; padding: 7px 10px;
+      border: none; background: transparent; border-radius: 6px;
+      font-size: 12px; cursor: pointer;
+    }
+    .dropdown button:hover { background: var(--surface-alt); }
+
+    /* Sub-panels */
+    .subbox {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .passage-box {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      border-radius: 10px;
+      padding: 16px;
+      max-height: 360px;
+      overflow-y: auto;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 60;
+      background: rgba(0, 0, 0, 0.58);
+      display: flex; align-items: center; justify-content: center;
+      padding: 16px;
+    }
+    .modal {
+      width: 100%; max-width: 540px; max-height: 85vh;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex; flex-direction: column;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.35);
+    }
+    .modal-head {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .modal-title { margin: 0; font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .modal-body { padding: 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; font-size: 13px; }
+    .modal-foot {
+      padding: 12px 18px;
+      border-top: 1px solid var(--border);
+      background: var(--surface-alt);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+
+    /* Fullscreen Stage Projection Overlay */
+    .stage-overlay {
+      position: fixed; inset: 0; z-index: 80;
+      background: #000000;
+      color: #FFFFFF;
+      display: flex; flex-direction: column;
+      justify-content: center; align-items: center;
+      padding: 40px 8vw;
+      text-align: center;
+    }
+    html:not(.dark) .stage-overlay.light-stage {
+      background: #FFFFFF;
+      color: #09090B;
+    }
+    .stage-ref {
+      font-size: clamp(22px, 3vw, 36px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 18px;
+      text-transform: uppercase;
+    }
+    .stage-text {
+      font-family: var(--font-serif);
+      font-size: clamp(26px, 4.2vw, 56px);
+      line-height: 1.35;
+      max-width: 1150px;
+      margin: 0;
+    }
+    .stage-sub {
+      margin-top: 22px;
+      font-size: 13px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      opacity: 0.65;
+    }
+    .stage-controls {
+      position: fixed; top: 20px; right: 20px;
+      display: flex; gap: 8px;
+    }
+
+    /* Toast */
+    .toasts {
+      position: fixed; bottom: 16px; right: 16px; z-index: 90;
+      display: flex; flex-direction: column; gap: 8px; pointer-events: none;
+    }
+    .toast {
+      pointer-events: auto;
+      padding: 9px 14px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--invert-bg);
+      color: var(--invert-fg);
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 10px 24px rgba(0,0,0,0.2);
+      transition: opacity 0.2s ease;
+    }
+
+    .checkbox-row {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 12px; color: var(--muted); cursor: pointer; user-select: none;
+    }
+    input[type="checkbox"] { accent-color: var(--ink); cursor: pointer; width: 14px; height: 14px; }
+    video, audio { width: 100%; border-radius: 8px; background: #000; }
+    video { max-height: 280px; }
+
+    @media (max-width: 720px) {
+      .brand-sub, .hide-sm { display: none; }
+      .topbar-inner { padding: 0 10px; gap: 6px; }
+      .mode-btn { padding: 6px 8px; font-size: 11px; }
+      .workspace { padding: 10px; }
+    }
+  
+    /* === LANDING PAGE (PRO MONOCHROME B&W) === */
+    .landing-shell {
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+    }
+    .landing-nav {
+      position: sticky; top: 0; z-index: 45;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+    .landing-nav-inner {
+      max-width: 1200px; margin: 0 auto;
+      padding: 0 24px; height: 64px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    }
+    .landing-links {
+      display: flex; align-items: center; gap: 22px;
+      font-size: 13px; font-weight: 500; color: var(--muted);
+    }
+    .landing-links a {
+      color: var(--muted); text-decoration: none; transition: color 0.15s ease;
+    }
+    .landing-links a:hover { color: var(--ink); }
+    .landing-hero {
+      max-width: 1200px; margin: 0 auto; width: 100%;
+      padding: 76px 24px 56px;
+      text-align: center;
+      display: flex; flex-direction: column; align-items: center;
+    }
+    .hero-eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 5px 12px; border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+      margin-bottom: 24px;
+    }
+    .hero-dot {
+      width: 6px; height: 6px; border-radius: 50%; background: var(--ink);
+    }
+    .hero-title {
+      margin: 0;
+      font-size: clamp(36px, 6.2vw, 72px);
+      line-height: 1.03;
+      letter-spacing: -0.04em;
+      font-weight: 800;
+      max-width: 920px;
+    }
+    .hero-sub {
+      margin: 22px 0 32px;
+      font-size: clamp(15px, 1.8vw, 19px);
+      line-height: 1.55;
+      color: var(--muted);
+      max-width: 650px;
+    }
+    .hero-ctas {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px;
+    }
+    .btn-lg {
+      padding: 12px 22px; font-size: 14px; font-weight: 700; border-radius: 10px;
+    }
+    .hero-meta-strip {
+      margin-top: 52px; width: 100%;
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      border: 1px solid var(--border); border-radius: 14px;
+      background: var(--surface); overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+    .hero-meta-item {
+      padding: 20px 18px; text-align: left;
+      border-right: 1px solid var(--border);
+    }
+    .hero-meta-item:last-child { border-right: none; }
+    .hero-meta-k {
+      font-family: var(--font-mono); font-size: 11px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .hero-meta-v {
+      font-size: 15px; font-weight: 800; letter-spacing: -0.02em;
+    }
+    .hero-meta-d {
+      margin-top: 4px; font-size: 12px; color: var(--muted); line-height: 1.45;
+    }
+    .landing-section {
+      max-width: 1200px; margin: 0 auto; width: 100%;
+      padding: 56px 24px;
+      border-top: 1px solid var(--border);
+    }
+    .landing-sec-kicker {
+      font-family: var(--font-mono); font-size: 11px; font-weight: 700;
+      letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .landing-sec-title {
+      margin: 0 0 12px;
+      font-size: clamp(26px, 3.6vw, 40px);
+      font-weight: 800; letter-spacing: -0.03em; line-height: 1.1;
+    }
+    .landing-sec-sub {
+      margin: 0 0 32px; font-size: 15px; color: var(--muted); max-width: 600px; line-height: 1.55;
+    }
+    .feat-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px;
+    }
+    .feat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 22px;
+      display: flex; flex-direction: column; gap: 10px;
+      transition: border-color 0.15s ease;
+    }
+    .feat-card:hover { border-color: var(--ink); }
+    .feat-num {
+      font-family: var(--font-mono); font-size: 11px; font-weight: 700;
+      color: var(--muted);
+    }
+    .feat-title { margin: 0; font-size: 16px; font-weight: 700; letter-spacing: -0.015em; }
+    .feat-desc { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.55; }
+
+    .steps-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px;
+    }
+    .step-card {
+      border-top: 2px solid var(--ink);
+      padding-top: 16px;
+    }
+    .step-k {
+      font-family: var(--font-mono); font-size: 12px; font-weight: 800; margin-bottom: 8px;
+    }
+    .step-title { margin: 0 0 6px; font-size: 18px; font-weight: 800; letter-spacing: -0.02em; }
+    .step-desc { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.55; }
+
+    .speaker-cta-box {
+      border: 1.5px solid var(--ink);
+      border-radius: 16px;
+      background: var(--surface);
+      padding: 36px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px;
+    }
+    .landing-footer {
+      margin-top: auto;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      padding: 24px;
+    }
+    .landing-footer-inner {
+      max-width: 1200px; margin: 0 auto;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      font-size: 12px; color: var(--muted);
+    }
+
+    /* Audio Device Hub inside Live Talk */
+    .audio-hub {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .audio-hub-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+    .audio-hub-title {
+      font-size: 12px; font-weight: 700; display: flex; align-items: center; gap: 6px;
+    }
+    .brand-link {
+      cursor: pointer;
+    }
+    @media (max-width: 900px) {
+      .hero-meta-strip { grid-template-columns: repeat(2, 1fr); }
+      .hero-meta-item:nth-child(2) { border-right: none; }
+      .hero-meta-item:nth-child(1), .hero-meta-item:nth-child(2) { border-bottom: 1px solid var(--border); }
+      .feat-grid, .steps-grid { grid-template-columns: 1fr; }
+      .landing-links { display: none; }
+    }
+    @media (max-width: 560px) {
+      .hero-meta-strip { grid-template-columns: 1fr; }
+      .hero-meta-item { border-right: none; border-bottom: 1px solid var(--border); }
+      .hero-meta-item:last-child { border-bottom: none; }
+      .landing-hero { padding: 48px 16px 36px; }
+      .landing-section { padding: 40px 16px; }
+      .speaker-cta-box { padding: 22px; }
+    }
+  
+    /* === PHONE / MOBILE APP LAYOUT & BOTTOM NAV === */
+    .mobile-bottom-nav {
+      display: none;
+    }
+    @media (max-width: 768px) {
+      .topbar-inner {
+        padding: 0 10px;
+        height: 54px;
+      }
+      .topbar .mode-tabs {
+        display: none;
+      }
+      .workspace {
+        padding: 10px 10px calc(76px + env(safe-area-inset-bottom, 0px));
+        gap: 12px;
+      }
+      .right-col {
+        min-height: 360px;
+      }
+      .card {
+        padding: 14px;
+      }
+      .input, .select, .textarea {
+        font-size: 16px; /* Prevents iOS auto-zoom */
+        min-height: 40px;
+      }
+      .btn {
+        min-height: 38px;
+      }
+      .btn-sm {
+        min-height: 32px;
+      }
+      .hero-ctas .btn-lg {
+        width: 100%;
+      }
+      .mobile-bottom-nav {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        position: fixed;
+        left: 0; right: 0; bottom: 0;
+        z-index: 50;
+        background: var(--surface);
+        border-top: 1px solid var(--border);
+        padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px));
+        gap: 4px;
+      }
+      .mob-tab {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        padding: 6px 2px;
+        border: none;
+        background: transparent;
+        color: var(--muted);
+        border-radius: 8px;
+        font-size: 10px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      .mob-tab.active {
+        background: var(--invert-bg);
+        color: var(--invert-fg);
+      }
+      .toasts {
+        bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+        left: 12px;
+        right: 12px;
+      }
+      .toast {
+        text-align: center;
+      }
+      .landing-footer {
+        padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px));
+      }
+    }
+    .install-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    .install-card {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .install-card strong { font-size: 12px; }
+    .install-card p { margin: 0; font-size: 12px; color: var(--muted); line-height: 1.45; }
+  </style>
+</head>
+<body>
+
+  <!-- ================================================= -->
+  <!-- LANDING PAGE VIEW (PRO BLACK & WHITE)             -->
+  <!-- ================================================= -->
+  <div id="landingView" class="landing-shell">
+    <nav class="landing-nav">
+      <div class="landing-nav-inner">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+              <path d="M2 12h2M6 8v8M10 5v14M14 9v6M18 6v12M22 12h-2"/>
+            </svg>
+          </div>
+          <div>
+            <div class="brand-title">VerbaScript <span class="badge hide-sm">Pro</span></div>
+            <div class="brand-sub">Offline Transcriber &amp; Live Scripture Display</div>
+          </div>
+        </div>
+
+        <div class="landing-links">
+          <a href="#features">Capabilities</a>
+          <a href="#workflow">How It Works</a>
+          <a href="#speakers">Any Speaker</a>
+        </div>
+
+        <div class="header-actions">
+          <button type="button" id="btnLandingInstall" class="btn btn-sm hide-sm">Install App</button>
+          <button type="button" id="btnLandingTheme" class="btn btn-sm">Dark</button>
+          <button type="button" id="btnLandingLaunch" class="btn btn-primary btn-sm">Open Studio</button>
+        </div>
+      </div>
+    </nav>
+
+    <section class="landing-hero">
+      <div class="hero-eyebrow">
+        <span class="hero-dot"></span>
+        <span>Zero Prediction &middot; Zero External CDNs &middot; Light &amp; Dark</span>
+      </div>
+      <h1 class="hero-title">Transcribe every word. Display every scripture.</h1>
+      <p class="hero-sub">
+        A fast monochrome transcription studio built for desktop and PC. Connect any microphone, Bluetooth speaker, USB mixer, or system audio feed, and automatically detect chapter, verse, and full scripture content the moment a preacher speaks.
+      </p>
+      <div class="hero-ctas">
+        <button type="button" id="btnHeroLaunch" class="btn btn-primary btn-lg">Launch Transcriber Studio &rarr;</button>
+        <button type="button" id="btnHeroSpeaker" class="btn btn-strong btn-lg">Connect Any Speaker</button>
+        <button type="button" id="btnHeroInstall" class="btn btn-lg">Install on Phone / PC</button>
+        <button type="button" id="btnHeroDownload" class="btn btn-lg">Save Offline (.html)</button>
+      </div>
+
+      <div class="hero-meta-strip">
+        <div class="hero-meta-item">
+          <div class="hero-meta-k">01 &middot; Latency</div>
+          <div class="hero-meta-v">1.3s Fast Commit</div>
+          <div class="hero-meta-d">Low-latency interim listening with instant rolling context across sentences.</div>
+        </div>
+        <div class="hero-meta-item">
+          <div class="hero-meta-k">02 &middot; Audio Routing</div>
+          <div class="hero-meta-v">Any Speaker / Mic</div>
+          <div class="hero-meta-d">Select USB mixers, Bluetooth headsets, line-in feeds, or live tab/system audio.</div>
+        </div>
+        <div class="hero-meta-item">
+          <div class="hero-meta-k">03 &middot; Scripture Engine</div>
+          <div class="hero-meta-v">66 Books Auto-Cue</div>
+          <div class="hero-meta-d">Detects &ldquo;in the Bible&rdquo;, &ldquo;let&rsquo;s check&rdquo;, and spoken numbers in real time.</div>
+        </div>
+        <div class="hero-meta-item">
+          <div class="hero-meta-k">04 &middot; Desktop Ready</div>
+          <div class="hero-meta-v">Single-File Offline</div>
+          <div class="hero-meta-d">Double-click on Windows, Mac, or Linux. Local cache + JSON Bible pack support.</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="features" class="landing-section">
+      <div class="landing-sec-kicker">Capabilities</div>
+      <h2 class="landing-sec-title">Built for sanctuaries, studios, and live desks.</h2>
+      <p class="landing-sec-sub">Every feature is real, deterministic, and designed for high-contrast visibility in bright booths or dark auditoriums.</p>
+      <div class="feat-grid">
+        <article class="feat-card">
+          <span class="feat-num">01</span>
+          <h3 class="feat-title">Connect Any Speaker or Input</h3>
+          <p class="feat-desc">Live device enumeration picks up built-in mics, Bluetooth speakers, USB audio interfaces, wireless receivers, or virtual loopback cables—plus real-time output speaker routing and test tone check.</p>
+        </article>
+        <article class="feat-card">
+          <span class="feat-num">02</span>
+          <h3 class="feat-title">Preacher Cue Auto-Detection</h3>
+          <p class="feat-desc">Listens for live phrases like &ldquo;in the Bible&rdquo;, &ldquo;let&rsquo;s check&rdquo;, &ldquo;turn to&rdquo;, and &ldquo;let&rsquo;s read&rdquo;, then converts spoken numbers into exact references (e.g. John chapter three verse sixteen &rarr; John 3:16).</p>
+        </article>
+        <article class="feat-card">
+          <span class="feat-num">03</span>
+          <h3 class="feat-title">Fullscreen Stage Projection</h3>
+          <p class="feat-desc">One click projects any detected or pinned chapter and verse in crisp inverted Black &amp; White typography scaled for desktop monitors, TVs, and church projectors.</p>
+        </article>
+        <article class="feat-card">
+          <span class="feat-num">04</span>
+          <h3 class="feat-title">Video &amp; Audio Sync + Whisper</h3>
+          <p class="feat-desc">Play local video/audio files offline with synced .SRT / .VTT / .TXT captions, or transcribe directly via Groq or OpenAI Whisper with your own API key.</p>
+        </article>
+        <article class="feat-card">
+          <span class="feat-num">05</span>
+          <h3 class="feat-title">Pro Search &amp; Export</h3>
+          <p class="feat-desc">Instant full-transcript search with case sensitivity, regex mode, jump navigation, inline scripture badges, and one-click export to .txt, .srt, .vtt, .md, and .json.</p>
+        </article>
+        <article class="feat-card">
+          <span class="feat-num">06</span>
+          <h3 class="feat-title">Offline Bible Pack &amp; Cache</h3>
+          <p class="feat-desc">Every verse fetched from bible-api.com is automatically cached locally for zero-latency offline reuse. Import or export complete .json Bible packs across church PCs.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="workflow" class="landing-section">
+      <div class="landing-sec-kicker">Workflow</div>
+      <h2 class="landing-sec-title">From spoken cue to projected verse in seconds.</h2>
+      <div class="steps-grid">
+        <div class="step-card">
+          <div class="step-k">STEP 01</div>
+          <h3 class="step-title">Hear &amp; Capture</h3>
+          <p class="step-desc">Select your room mic, USB mixer, Bluetooth speaker, or system/tab audio feed. Real Web Audio metering confirms exact dBFS input levels.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-k">STEP 02</div>
+          <h3 class="step-title">Detect Scripture</h3>
+          <p class="step-desc">Interim speech triggers automatically when the preacher cues a passage—converting spoken chapter and verse numbers accurately with zero guesswork.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-k">STEP 03</div>
+          <h3 class="step-title">Display &amp; Archive</h3>
+          <p class="step-desc">The full passage pops immediately with translation switching, fullscreen projection, pinning, transcript insertion, and local session saving.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="speakers" class="landing-section">
+      <div class="speaker-cta-box">
+        <div style="max-width:600px;">
+          <div class="landing-sec-kicker">Universal Audio Hub</div>
+          <h2 class="landing-sec-title" style="margin-bottom:8px;">Ready to connect your speaker or sound desk?</h2>
+          <p class="landing-sec-sub" style="margin:0;">Open the Studio to scan all connected microphones, USB audio interfaces, Bluetooth devices, and output speakers—or capture live PC/tab audio directly.</p>
+        </div>
+        <div class="hero-ctas">
+          <button type="button" id="btnCtaSpeaker" class="btn btn-primary btn-lg">Open Audio Hub</button>
+          <button type="button" id="btnCtaScripture" class="btn btn-lg">Browse Scriptures</button>
+        </div>
+      </div>
+    </section>
+
+    <footer class="landing-footer">
+      <div class="landing-footer-inner">
+        <div><strong>VerbaScript</strong> &mdash; Real-Time Transcriber &amp; Scripture Display</div>
+        <div class="row">
+          <span>Pure Inline HTML/CSS/JS</span>
+          <span>&middot;</span>
+          <span>Zero External Dependencies</span>
+          <button type="button" id="btnFooterStudio" class="btn btn-sm">Open Studio</button>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ================================================= -->
+  <!-- STUDIO VIEW (TRANSCRIBER WORKSPACE)               -->
+  <!-- ================================================= -->
+  <div id="studioView" class="hidden">
+
+  <!-- Top Navigation -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand brand-link" id="btnBrandHome" title="Back to Landing Page">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <path d="M2 12h2M6 8v8M10 5v14M14 9v6M18 6v12M22 12h-2"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">
+            VerbaScript
+            <span class="badge hide-sm">Offline Pro</span>
+          </div>
+          <div class="brand-sub">Fast Transcriber &amp; Live Scripture Auto-Display</div>
+        </div>
+      </div>
+
+      <nav class="mode-tabs" aria-label="Workspace modes">
+        <button type="button" class="mode-btn active" data-mode="live">Live Talk</button>
+        <button type="button" class="mode-btn" data-mode="media">Video / Audio</button>
+        <button type="button" class="mode-btn" data-mode="text">Text</button>
+        <button type="button" class="mode-btn" data-mode="scripture">Scriptures</button>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" id="btnOpenSessions" class="btn btn-sm" title="Saved sessions">
+          <span class="hide-sm">Sessions</span>
+          <span id="sessionCountBadge" class="badge badge-outline">0</span>
+        </button>
+        <button type="button" id="btnSaveSession" class="btn btn-primary btn-sm" title="Save session">Save</button>
+        <button type="button" id="btnOpenSettings" class="btn btn-icon" title="Settings & Offline Bible Pack" aria-label="Settings">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+        <button type="button" id="btnStudioInstall" class="btn btn-sm hide-sm" title="Install app on phone or PC">Install</button>
+        <button type="button" id="btnThemeToggle" class="btn btn-sm" title="Switch Light / Dark mode">
+          <span id="themeLabel">Dark</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Workspace -->
+  <main class="workspace">
+
+    <!-- LEFT COLUMN -->
+    <section class="left-col">
+
+      <!-- Session Title & Live Stats -->
+      <div class="card card-compact">
+        <div style="flex:1; min-width:160px;">
+          <input id="sessionTitleInput" class="title-input" type="text" value="Untitled Transcript" placeholder="Session title..." />
+        </div>
+        <div class="stats">
+          <span id="statWords">0 words</span>
+          <span id="statSegments">0 segs</span>
+          <span id="statScriptures">0 refs</span>
+          <span id="offlineCountPill" class="badge badge-outline" title="Cached & imported verses available offline">0 offline</span>
+        </div>
+      </div>
+
+      <!-- AUTO-DETECTED LIVE PREACHER SCRIPTURE DISPLAY -->
+      <div id="preacherLiveCard" class="preacher-banner hidden" aria-live="polite">
+        <div class="preacher-banner-top">
+          <div class="row">
+            <span class="cue-pill" id="preacherCueLabel">DETECTED</span>
+            <span class="preacher-ref" id="preacherRefTitle">—</span>
+            <span class="badge badge-outline" id="preacherTransBadge">WEB</span>
+          </div>
+          <div class="row">
+            <button type="button" id="btnStageMode" class="btn btn-primary btn-sm">Project</button>
+            <button type="button" id="btnPinBanner" class="btn btn-sm">Pin</button>
+            <button type="button" id="btnInsertBanner" class="btn btn-sm">Insert</button>
+            <button type="button" id="btnDismissBanner" class="btn btn-sm">Hide</button>
+          </div>
+        </div>
+        <p id="preacherVerseBody" class="preacher-verse-text"></p>
+        <div id="preacherMetaNote" style="font-size:11px; color:var(--muted);"></div>
+      </div>
+
+      <!-- Preacher Listening Cue Indicator (shows when preacher says "in the bible", "let's check", etc.) -->
+      <div id="cueArmedBar" class="notice-box hidden">
+        <div class="row-between">
+          <div>
+            <strong>Preacher Cue Detected:</strong> <span id="cuePhraseText"></span> — listening for book, chapter &amp; verse...
+          </div>
+          <button type="button" id="btnCancelCue" class="btn btn-sm">Cancel</button>
+        </div>
+      </div>
+
+      <!-- PANEL: LIVE TALK -->
+      <div id="panel-live" class="card mode-panel">
+        <div class="section-head">
+          <div>
+            <h1 class="section-title">Live Talk Transcription</h1>
+            <p class="section-desc">
+              Fast real-time microphone recognition with instant preacher scripture detection (e.g. <em>&ldquo;in the Bible&rdquo;</em>, <em>&ldquo;let&rsquo;s check John chapter 3 verse 16&rdquo;</em>). Zero prediction.
+            </p>
+          </div>
+          <div id="liveStatusPill" class="status-pill">
+            <span class="status-dot"></span>
+            <span id="liveStatusText">Ready</span>
+          </div>
+        </div>
+
+        <div id="speechCompatNotice" class="notice-box hidden"></div>
+
+                <!-- UNIVERSAL SPEAKER & AUDIO DEVICE HUB -->
+        <div class="audio-hub" id="audioDeviceHub">
+          <div class="audio-hub-head">
+            <div class="audio-hub-title">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+              <span>Connect Any Speaker / Audio Device</span>
+            </div>
+            <span id="connectedDeviceBadge" class="badge badge-outline">Default Input</span>
+          </div>
+          <div class="grid-2">
+            <div>
+              <label class="field-label" for="audioInputSelect">Input Source (Mic / Mixer / Bluetooth / Line-In)</label>
+              <select id="audioInputSelect" class="select">
+                <option value="">Default System Microphone</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="audioOutputSelect">Output Speaker (Monitor / Playback)</label>
+              <select id="audioOutputSelect" class="select">
+                <option value="">Default System Speaker</option>
+              </select>
+            </div>
+          </div>
+          <div class="row">
+            <button type="button" id="btnScanDevices" class="btn btn-sm btn-strong">Scan Devices</button>
+            <button type="button" id="btnCaptureSystem" class="btn btn-sm">Capture Speaker / Tab Audio</button>
+            <button type="button" id="btnTestSpeaker" class="btn btn-sm">Test Speaker</button>
+            <span id="outputSinkNote" style="font-size:10px; color:var(--muted);"></span>
+          </div>
+        </div>
+
+        <div class="wave-wrap">
+          <canvas id="waveformCanvas"></canvas>
+          <div class="wave-meta-tl">
+            <span id="liveTimer">00:00:00</span>
+            <span id="liveDbLevel" style="color:#A1A1AA;">Mic idle</span>
+          </div>
+          <div class="wave-meta-br">Live Web Audio Input</div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label class="field-label" for="liveLangSelect">Recognition Language</label>
+            <select id="liveLangSelect" class="select">
+              <option value="en-US">English (United States)</option>
+              <option value="en-GB">English (United Kingdom)</option>
+              <option value="en-NG">English (Nigeria / West Africa)</option>
+              <option value="fr-FR">French (Français)</option>
+              <option value="es-ES">Spanish (Español)</option>
+              <option value="pt-BR">Portuguese (Português)</option>
+              <option value="de-DE">German (Deutsch)</option>
+              <option value="it-IT">Italian (Italiano)</option>
+              <option value="ar-SA">Arabic (العربية)</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="liveSpeakerInput">Active Speaker</label>
+            <input id="liveSpeakerInput" class="input" type="text" value="Preacher" placeholder="Preacher, Speaker 1..." />
+          </div>
+        </div>
+
+        <div class="row">
+          <button type="button" id="btnStartLive" class="btn btn-primary">Start Live Transcribing</button>
+          <button type="button" id="btnStopLive" class="btn btn-strong" disabled>Stop</button>
+          <label class="checkbox-row" style="margin-left:auto;">
+            <input id="chkFastCommit" type="checkbox" checked />
+            Fast commit (1.3s)
+          </label>
+          <label class="checkbox-row">
+            <input id="chkAutoPopup" type="checkbox" checked />
+            Auto-show scripture
+          </label>
+        </div>
+
+        <div class="interim-box">
+          <div class="interim-head">
+            <span>Live Interim Hearing</span>
+            <span style="font-weight:400; text-transform:none;">Detects references instantly while speaking</span>
+          </div>
+          <p id="liveInterimText" class="interim-text muted">Press &ldquo;Start Live Transcribing&rdquo; and speak clearly into your microphone.</p>
+        </div>
+      </div>
+
+      <!-- PANEL: VIDEO / AUDIO -->
+      <div id="panel-media" class="card mode-panel hidden">
+        <div>
+          <h2 class="section-title">Video &amp; Audio Transcription</h2>
+          <p class="section-desc">
+            Play local video/audio files completely offline with synced <code>.srt</code> / <code>.vtt</code> / <code>.txt</code> captions, or send to Groq / OpenAI Whisper using your own API key when online.
+          </p>
+        </div>
+
+        <div id="mediaDropzone" class="dropzone">
+          <input id="mediaFileInput" type="file" accept="video/*,audio/*" class="hidden" />
+          <div style="font-size:13px; font-weight:600; margin-bottom:4px;">Drop a video or audio file here, or click to browse</div>
+          <div style="font-size:11px; color:var(--muted);">MP4, WebM, MOV, MP3, WAV, M4A, OGG, FLAC (Whisper API limit: 25 MB)</div>
+        </div>
+
+        <div id="mediaPlayerWrap" class="hidden" style="display:flex; flex-direction:column; gap:8px;">
+          <div class="subbox" style="flex-direction:row; align-items:center; justify-content:space-between; padding:8px 12px;">
+            <div style="font-size:12px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+              <strong id="mediaFileName"></strong>
+              <span id="mediaFileMeta" style="color:var(--muted); margin-left:6px;"></span>
+            </div>
+            <button type="button" id="btnRemoveMedia" class="btn btn-sm">Remove</button>
+          </div>
+          <video id="videoPlayer" controls class="hidden"></video>
+          <audio id="audioPlayer" controls class="hidden"></audio>
+        </div>
+
+        <div class="subbox">
+          <div class="row-between">
+            <strong style="font-size:12px;">AI Transcription API (Google AI Studio / Groq / OpenAI)</strong>
+            <span id="apiKeyStatusBadge" class="badge badge-outline">No API key</span>
+          </div>
+          <div class="grid-2">
+            <select id="whisperProviderSelect" class="select">
+              <option value="gemini">Google AI Studio (Gemini 2.5 Flash)</option>
+              <option value="groq">Groq Whisper (whisper-large-v3-turbo)</option>
+              <option value="groq-v3">Groq Whisper (whisper-large-v3)</option>
+              <option value="openai">OpenAI Whisper (whisper-1)</option>
+            </select>
+            <input id="whisperLangInput" class="input" type="text" placeholder="Language ISO (optional, e.g. en, fr)" />
+          </div>
+          <div class="row">
+            <button type="button" id="btnTranscribeMedia" class="btn btn-primary">Transcribe File</button>
+            <button type="button" id="btnConfigureKeyInline" class="btn">API Key</button>
+            <label class="btn" style="cursor:pointer;">
+              Import .SRT / .VTT
+              <input id="subtitleFileInput" type="file" accept=".srt,.vtt,.txt,.json" class="hidden" />
+            </label>
+          </div>
+          <div id="whisperProgress" class="hidden" style="font-size:12px; font-weight:600;">Uploading and transcribing...</div>
+        </div>
+      </div>
+
+      <!-- PANEL: TEXT -->
+      <div id="panel-text" class="card mode-panel hidden">
+        <div class="row-between">
+          <div>
+            <h2 class="section-title">Text &amp; Sermon Notes Transcriber</h2>
+            <p class="section-desc">Paste text or import <code>.txt</code> / <code>.md</code> / <code>.srt</code> / <code>.vtt</code> files offline. Automatically detects and fetches scripture references.</p>
+          </div>
+          <label class="btn btn-sm" style="cursor:pointer;">
+            Import File
+            <input id="textFileInput" type="file" accept=".txt,.md,.srt,.vtt,.csv,.json" class="hidden" />
+          </label>
+        </div>
+
+        <textarea id="rawTextInput" class="textarea scroll" placeholder="Paste sermon notes, text, or SRT/VTT captions here...&#10;&#10;Example: Let's check in the Bible, John chapter three verse sixteen and Romans 8:28-31."></textarea>
+
+        <div class="row-between">
+          <div class="stats">
+            <span id="rawWordCount">0 words</span>
+            <span id="rawCharCount">0 chars</span>
+            <span id="rawReadTime">0m read</span>
+            <span id="rawSpeakTime">0m speak</span>
+          </div>
+          <div class="row">
+            <button type="button" id="btnReplaceFromText" class="btn btn-primary">Load as Transcript</button>
+            <button type="button" id="btnAppendFromText" class="btn">Append</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- PANEL: SCRIPTURES -->
+      <div id="panel-scripture" class="card mode-panel hidden">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">Scripture Lookup &amp; Offline Bible Pack</h2>
+            <p class="section-desc">
+              Checks your local offline cache &amp; imported Bible pack first (0ms, no internet). Falls back to <code>bible-api.com</code> when online and auto-caches every verse.
+            </p>
+          </div>
+          <select id="bibleTranslationSelect" class="select" style="width:auto; min-width:140px;">
+            <option value="web">WEB (World English)</option>
+            <option value="kjv">KJV (King James)</option>
+            <option value="asv">ASV (American Std)</option>
+            <option value="darby">Darby</option>
+            <option value="dra">DRA (Douay-Rheims)</option>
+            <option value="ylt">YLT (Young's Literal)</option>
+          </select>
+        </div>
+
+        <form id="scriptureSearchForm" class="row-nowrap">
+          <input id="scriptureQueryInput" class="input" type="text" placeholder="Type reference: John 3:16, Psalm 23, Romans 8:28-31..." />
+          <button type="submit" class="btn btn-primary">Look Up</button>
+        </form>
+
+        <div class="grid-3">
+          <select id="bibleBookSelect" class="select"></select>
+          <input id="bibleChapterInput" class="input" type="number" min="1" value="1" placeholder="Ch" />
+          <button type="button" id="btnLoadChapter" class="btn">Open Ch</button>
+        </div>
+
+        <!-- Offline Bible Pack Import/Export -->
+        <div class="subbox">
+          <div class="row-between">
+            <strong style="font-size:12px;">Offline Desktop / PC Bible Pack</strong>
+            <span id="cacheStatsLabel" style="font-size:11px; color:var(--muted); font-family:var(--font-mono);">0 cached</span>
+          </div>
+          <div class="row">
+            <label class="btn btn-sm" style="cursor:pointer;">
+              Import Bible Pack (.json)
+              <input id="biblePackInput" type="file" accept=".json" class="hidden" />
+            </label>
+            <button type="button" id="btnExportCache" class="btn btn-sm">Export Cache (.json)</button>
+            <button type="button" id="btnDownloadApp" class="btn btn-sm btn-strong">Save Offline App (.html)</button>
+          </div>
+          <div style="font-size:11px; color:var(--muted); line-height:1.4;">
+            Accepts JSON map format <code>{"John 3:16": "For God so loved..."}</code> or an array of <code>{reference, text, translation}</code>. Double-click the saved <code>.html</code> file on any PC/Mac to run offline.
+          </div>
+        </div>
+
+        <!-- Detected References -->
+        <div class="subbox">
+          <div class="row-between">
+            <span class="quick-label">Detected in Transcript</span>
+            <span id="detectedCountLabel" style="font-size:11px; color:var(--muted);">0 found</span>
+          </div>
+          <div id="detectedChipsPanel" class="row" style="font-size:12px; color:var(--muted);">
+            No scripture references detected yet.
+          </div>
+        </div>
+
+        <div id="scriptureResultCard" class="passage-box scroll">
+          <div style="font-size:12px; color:var(--muted); text-align:center; padding:24px 0;">
+            Search a Bible reference or click any detected reference in the transcript.
+          </div>
+        </div>
+
+        <div>
+          <div class="row-between" style="margin-bottom:8px;">
+            <span class="quick-label">Pinned References</span>
+            <span id="pinnedCountLabel" style="font-size:11px; color:var(--muted);">0 saved</span>
+          </div>
+          <div id="pinnedList" style="display:flex; flex-direction:column; gap:8px; font-size:12px; color:var(--muted);">
+            No pinned scriptures yet.
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- RIGHT COLUMN: ACTIVE TRANSCRIPT & SEARCH -->
+    <section class="right-col">
+      <div class="right-header">
+        <div class="row-between">
+          <h2 class="section-title">Active Transcript</h2>
+          <div class="row" style="gap:5px;">
+            <button type="button" id="btnCopyAll" class="btn btn-sm">Copy</button>
+            <div class="dropdown-wrap">
+              <button type="button" id="btnExportMenu" class="btn btn-sm">Export ▾</button>
+              <div id="exportDropdown" class="dropdown hidden">
+                <button type="button" data-export="txt">Plain Text (.txt)</button>
+                <button type="button" data-export="srt">SubRip (.srt)</button>
+                <button type="button" data-export="vtt">WebVTT (.vtt)</button>
+                <button type="button" data-export="md">Markdown (.md)</button>
+                <button type="button" data-export="json">JSON (.json)</button>
+              </div>
+            </div>
+            <button type="button" id="btnClearTranscript" class="btn btn-sm">Clear</button>
+          </div>
+        </div>
+
+        <div class="row-nowrap">
+          <div class="search-wrap">
+            <span class="search-icon" aria-hidden="true">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            </span>
+            <input id="transcriptSearchInput" class="input" type="text" placeholder="Search transcript words, phrases, or scripture refs..." />
+            <span id="searchMatchCount" class="search-count"></span>
+          </div>
+          <button type="button" id="btnSearchCase" class="btn btn-sm" style="font-family:var(--font-mono);" title="Match case">Aa</button>
+          <button type="button" id="btnSearchRegex" class="btn btn-sm" style="font-family:var(--font-mono);" title="Regex">.*</button>
+          <button type="button" id="btnPrevHit" class="btn btn-sm" title="Previous match">↑</button>
+          <button type="button" id="btnNextHit" class="btn btn-sm" title="Next match">↓</button>
+        </div>
+
+        <div id="quickScriptureBar" class="quick-bar hidden">
+          <span class="quick-label">Scriptures:</span>
+          <div id="quickScriptureChips" class="row-nowrap"></div>
+        </div>
+      </div>
+
+      <div id="transcriptList" class="transcript-list scroll"></div>
+
+      <form id="manualSegmentForm" class="manual-bar">
+        <input id="manualSegmentInput" class="input" type="text" placeholder="Type a note or scripture (e.g. 'Let's check Psalm 23') and press Enter..." />
+        <button type="submit" class="btn btn-primary">Add</button>
+      </form>
+    </section>
+  </main>
+
+    <!-- Mobile Bottom Navigation (Phones) -->
+  <nav class="mobile-bottom-nav" id="mobileBottomNav" aria-label="Mobile navigation">
+    <button type="button" class="mob-tab active" data-mob-mode="live">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+      <span>Live</span>
+    </button>
+    <button type="button" class="mob-tab" data-mob-mode="media">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m10 9 5 3-5 3V9Z"/></svg>
+      <span>Media</span>
+    </button>
+    <button type="button" class="mob-tab" data-mob-mode="text">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+      <span>Text</span>
+    </button>
+    <button type="button" class="mob-tab" data-mob-mode="scripture">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+      <span>Bible</span>
+    </button>
+    <button type="button" class="mob-tab" data-mob-mode="transcript">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+      <span>Script</span>
+    </button>
+  </nav>
+  </div><!-- /#studioView -->
+
+  <!-- Install / Download App Modal (Phone, Tablet & PC) -->
+  <div id="installModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 class="modal-title">Install VerbaScript on Any Device</h3>
+        <button type="button" data-close-modal="installModal" class="btn btn-sm">Close</button>
+      </div>
+      <div class="modal-body scroll">
+        <div id="nativeInstallWrap" class="hidden notice-box">
+          <div class="row-between">
+            <span><strong>Ready to install directly</strong> on this device.</span>
+            <button type="button" id="btnNativeInstallNow" class="btn btn-primary btn-sm">Install Now</button>
+          </div>
+        </div>
+        <div class="install-grid">
+          <div class="install-card">
+            <strong>iPhone &amp; iPad (Safari)</strong>
+            <p>1. Open this file/page in <strong>Safari</strong>.<br/>2. Tap the <strong>Share</strong> icon.<br/>3. Tap <strong>Add to Home Screen</strong> &rarr; <strong>Add</strong>.</p>
+          </div>
+          <div class="install-card">
+            <strong>Android Phone &amp; Tablet (Chrome / Edge)</strong>
+            <p>1. Tap the browser menu (<strong>&vellip;</strong>).<br/>2. Select <strong>Install app</strong> or <strong>Add to Home screen</strong>.</p>
+          </div>
+          <div class="install-card">
+            <strong>Windows, Mac &amp; Linux Desktop / PC</strong>
+            <p>Download the standalone <code>VerbaScript-Offline.html</code> file below and double-click it anytime—no server or CDN required. You can also use your browser's address-bar <strong>Install</strong> icon.</p>
+          </div>
+        </div>
+        <div class="row">
+          <button type="button" id="btnModalDownloadHtml" class="btn btn-primary" style="flex:1;">Download Standalone App (.html)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 class="modal-title">Settings &amp; Offline Storage</h3>
+        <button type="button" data-close-modal="settingsModal" class="btn btn-sm">Close</button>
+      </div>
+      <div class="modal-body">
+        <div class="notice-box">
+          <strong>Desktop &amp; PC Offline Note:</strong> This app contains zero external CDNs or libraries—everything renders offline immediately. Saved sessions, pinned verses, and imported/cached Bible JSON packs stay in your browser's local storage.
+          Live microphone speech recognition uses your browser's built-in speech engine, and uncached verses use <code>bible-api.com</code> when internet is available.
+        </div>
+        <div>
+          <label class="field-label" for="geminiKeyInput">Google AI Studio / Gemini API Key (optional, for Gemini audio &amp; video transcription)</label>
+          <input id="geminiKeyInput" class="input" type="password" placeholder="AIza..." autocomplete="off" style="font-family:var(--font-mono);" />
+        </div>
+        <div>
+          <label class="field-label" for="geminiModelInput">Gemini Model ID (default: gemini-2.5-flash)</label>
+          <input id="geminiModelInput" class="input" type="text" value="gemini-2.5-flash" placeholder="gemini-2.5-flash" style="font-family:var(--font-mono);" />
+        </div>
+        <div>
+          <label class="field-label" for="groqKeyInput">Groq API Key (optional, for fast Whisper video/audio transcription)</label>
+          <input id="groqKeyInput" class="input" type="password" placeholder="gsk_..." autocomplete="off" style="font-family:var(--font-mono);" />
+        </div>
+        <div>
+          <label class="field-label" for="openaiKeyInput">OpenAI API Key (optional, whisper-1)</label>
+          <input id="openaiKeyInput" class="input" type="password" placeholder="sk-..." autocomplete="off" style="font-family:var(--font-mono);" />
+        </div>
+        <label class="checkbox-row">
+          <input id="chkPersistKeys" type="checkbox" />
+          Remember API keys in this browser (<code>localStorage</code>)
+        </label>
+        <div class="row-between" style="padding-top:8px; border-top:1px solid var(--border);">
+          <button type="button" id="btnClearCache" class="btn btn-sm">Clear Scripture Cache</button>
+          <div class="row">
+            <button type="button" data-close-modal="settingsModal" class="btn">Cancel</button>
+            <button type="button" id="btnSaveSettings" class="btn btn-primary">Save Settings</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Saved Sessions Modal -->
+  <div id="sessionsModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 class="modal-title">Saved Sessions</h3>
+        <button type="button" data-close-modal="sessionsModal" class="btn btn-sm">Close</button>
+      </div>
+      <div id="sessionsList" class="modal-body scroll"></div>
+    </div>
+  </div>
+
+  <!-- Scripture Quick-View Modal -->
+  <div id="scriptureModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="scriptureModalTitle" class="modal-title">Scripture</h3>
+        <div class="row">
+          <select id="modalTranslationSelect" class="select" style="width:auto; padding:4px 8px;">
+            <option value="web">WEB</option>
+            <option value="kjv">KJV</option>
+            <option value="asv">ASV</option>
+            <option value="darby">Darby</option>
+            <option value="dra">DRA</option>
+            <option value="ylt">YLT</option>
+          </select>
+          <button type="button" data-close-modal="scriptureModal" class="btn btn-sm">Close</button>
+        </div>
+      </div>
+      <div id="scriptureModalBody" class="modal-body scroll"></div>
+      <div class="modal-foot">
+        <span id="scriptureModalSource" style="font-size:11px; color:var(--muted);">Cache / bible-api.com</span>
+        <div class="row">
+          <button type="button" id="btnProjectModalScripture" class="btn btn-sm">Project</button>
+          <button type="button" id="btnPinModalScripture" class="btn btn-sm">Pin</button>
+          <button type="button" id="btnInsertModalScripture" class="btn btn-primary btn-sm">Insert</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fullscreen Stage Projection Overlay (Black/White High Contrast) -->
+  <div id="stageOverlay" class="stage-overlay hidden" role="dialog" aria-label="Scripture projection view">
+    <div class="stage-controls">
+      <button type="button" id="btnStageInvert" class="btn btn-sm" style="background:#27272A; color:#FFF; border-color:#52525B;">Invert B/W</button>
+      <button type="button" id="btnStageClose" class="btn btn-sm" style="background:#FFFFFF; color:#09090B; border-color:#FFFFFF;">Exit (Esc)</button>
+    </div>
+    <div id="stageRef" class="stage-ref"></div>
+    <p id="stageText" class="stage-text"></p>
+    <div id="stageSub" class="stage-sub"></div>
+  </div>
+
+  <div id="toastContainer" class="toasts"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ============================================================
+      // 1. BIBLE BOOKS CATALOG + SPOKEN-NUMBER & PREACHER CUE PARSER
+      // ============================================================
+      const BIBLE_BOOKS = [
+        { id: 'GEN', name: 'Genesis', aliases: ['genesis', 'gen', 'ge', 'gn'] },
+        { id: 'EXO', name: 'Exodus', aliases: ['exodus', 'exod', 'exo', 'ex'] },
+        { id: 'LEV', name: 'Leviticus', aliases: ['leviticus', 'lev', 'le', 'lv'] },
+        { id: 'NUM', name: 'Numbers', aliases: ['numbers', 'num', 'nu', 'nm', 'nb'] },
+        { id: 'DEU', name: 'Deuteronomy', aliases: ['deuteronomy', 'deut', 'deu', 'dt'] },
+        { id: 'JOS', name: 'Joshua', aliases: ['joshua', 'josh', 'jos', 'jsh'] },
+        { id: 'JDG', name: 'Judges', aliases: ['judges', 'judg', 'jdg', 'jg'] },
+        { id: 'RUT', name: 'Ruth', aliases: ['ruth', 'rth', 'ru'] },
+        { id: '1SA', name: '1 Samuel', aliases: ['1 samuel', '1 sam', '1sam', '1sa', 'first samuel', 'i samuel', 'i sam'] },
+        { id: '2SA', name: '2 Samuel', aliases: ['2 samuel', '2 sam', '2sam', '2sa', 'second samuel', 'ii samuel', 'ii sam'] },
+        { id: '1KI', name: '1 Kings', aliases: ['1 kings', '1 kgs', '1kgs', '1ki', 'first kings', 'i kings'] },
+        { id: '2KI', name: '2 Kings', aliases: ['2 kings', '2 kgs', '2kgs', '2ki', 'second kings', 'ii kings'] },
+        { id: '1CH', name: '1 Chronicles', aliases: ['1 chronicles', '1 chron', '1 chr', '1ch', 'first chronicles'] },
+        { id: '2CH', name: '2 Chronicles', aliases: ['2 chronicles', '2 chron', '2 chr', '2ch', 'second chronicles'] },
+        { id: 'EZR', name: 'Ezra', aliases: ['ezra', 'ezr'] },
+        { id: 'NEH', name: 'Nehemiah', aliases: ['nehemiah', 'neh', 'ne'] },
+        { id: 'EST', name: 'Esther', aliases: ['esther', 'esth', 'est', 'es'] },
+        { id: 'JOB', name: 'Job', aliases: ['job', 'jb'] },
+        { id: 'PSA', name: 'Psalms', aliases: ['psalms', 'psalm', 'psa', 'ps', 'pss'] },
+        { id: 'PRO', name: 'Proverbs', aliases: ['proverbs', 'proverb', 'prov', 'pro', 'prv', 'pr'] },
+        { id: 'ECC', name: 'Ecclesiastes', aliases: ['ecclesiastes', 'eccles', 'eccl', 'ecc', 'qoh'] },
+        { id: 'SNG', name: 'Song of Solomon', aliases: ['song of solomon', 'song of songs', 'songs', 'song', 'sos', 'sng'] },
+        { id: 'ISA', name: 'Isaiah', aliases: ['isaiah', 'isa', 'is'] },
+        { id: 'JER', name: 'Jeremiah', aliases: ['jeremiah', 'jer', 'je', 'jr'] },
+        { id: 'LAM', name: 'Lamentations', aliases: ['lamentations', 'lam', 'la'] },
+        { id: 'EZK', name: 'Ezekiel', aliases: ['ezekiel', 'ezek', 'eze', 'ezk'] },
+        { id: 'DAN', name: 'Daniel', aliases: ['daniel', 'dan', 'da', 'dn'] },
+        { id: 'HOS', name: 'Hosea', aliases: ['hosea', 'hos', 'ho'] },
+        { id: 'JOL', name: 'Joel', aliases: ['joel', 'joe', 'jl'] },
+        { id: 'AMO', name: 'Amos', aliases: ['amos', 'amo', 'am'] },
+        { id: 'OBA', name: 'Obadiah', aliases: ['obadiah', 'obad', 'ob'] },
+        { id: 'JON', name: 'Jonah', aliases: ['jonah', 'jon', 'jnh'] },
+        { id: 'MIC', name: 'Micah', aliases: ['micah', 'mic', 'mc'] },
+        { id: 'NAM', name: 'Nahum', aliases: ['nahum', 'nah', 'na'] },
+        { id: 'HAB', name: 'Habakkuk', aliases: ['habakkuk', 'hab', 'hb'] },
+        { id: 'ZEP', name: 'Zephaniah', aliases: ['zephaniah', 'zeph', 'zep', 'zp'] },
+        { id: 'HAG', name: 'Haggai', aliases: ['haggai', 'hag', 'hg'] },
+        { id: 'ZEC', name: 'Zechariah', aliases: ['zechariah', 'zech', 'zec', 'zc'] },
+        { id: 'MAL', name: 'Malachi', aliases: ['malachi', 'mal', 'ml'] },
+        { id: 'MAT', name: 'Matthew', aliases: ['matthew', 'matt', 'mat', 'mt'] },
+        { id: 'MRK', name: 'Mark', aliases: ['mark', 'mrk', 'mar', 'mk', 'mr'] },
+        { id: 'LUK', name: 'Luke', aliases: ['luke', 'luk', 'lk'] },
+        { id: 'JHN', name: 'John', aliases: ['john', 'jhn', 'jn'] },
+        { id: 'ACT', name: 'Acts', aliases: ['acts', 'act', 'ac'] },
+        { id: 'ROM', name: 'Romans', aliases: ['romans', 'roman', 'rom', 'ro', 'rm'] },
+        { id: '1CO', name: '1 Corinthians', aliases: ['1 corinthians', '1 cor', '1cor', '1co', 'first corinthians', 'i corinthians', 'i cor'] },
+        { id: '2CO', name: '2 Corinthians', aliases: ['2 corinthians', '2 cor', '2cor', '2co', 'second corinthians', 'ii corinthians', 'ii cor'] },
+        { id: 'GAL', name: 'Galatians', aliases: ['galatians', 'gal', 'ga'] },
+        { id: 'EPH', name: 'Ephesians', aliases: ['ephesians', 'eph', 'ep'] },
+        { id: 'PHP', name: 'Philippians', aliases: ['philippians', 'phil', 'php', 'pp'] },
+        { id: 'COL', name: 'Colossians', aliases: ['colossians', 'col', 'co'] },
+        { id: '1TH', name: '1 Thessalonians', aliases: ['1 thessalonians', '1 thess', '1thes', '1th', 'first thessalonians'] },
+        { id: '2TH', name: '2 Thessalonians', aliases: ['2 thessalonians', '2 thess', '2thes', '2th', 'second thessalonians'] },
+        { id: '1TI', name: '1 Timothy', aliases: ['1 timothy', '1 tim', '1tim', '1ti', 'first timothy'] },
+        { id: '2TI', name: '2 Timothy', aliases: ['2 timothy', '2 tim', '2tim', '2ti', 'second timothy'] },
+        { id: 'TIT', name: 'Titus', aliases: ['titus', 'tit', 'ti'] },
+        { id: 'PHM', name: 'Philemon', aliases: ['philemon', 'philem', 'phlm', 'phm'] },
+        { id: 'HEB', name: 'Hebrews', aliases: ['hebrews', 'heb', 'he'] },
+        { id: 'JAS', name: 'James', aliases: ['james', 'jas', 'jm'] },
+        { id: '1PE', name: '1 Peter', aliases: ['1 peter', '1 pet', '1pet', '1pe', 'first peter'] },
+        { id: '2PE', name: '2 Peter', aliases: ['2 peter', '2 pet', '2pet', '2pe', 'second peter'] },
+        { id: '1JN', name: '1 John', aliases: ['1 john', '1 jhn', '1 jn', '1jn', 'first john'] },
+        { id: '2JN', name: '2 John', aliases: ['2 john', '2 jhn', '2 jn', '2jn', 'second john'] },
+        { id: '3JN', name: '3 John', aliases: ['3 john', '3 jhn', '3 jn', '3jn', 'third john'] },
+        { id: 'JUD', name: 'Jude', aliases: ['jude', 'jud', 'jd'] },
+        { id: 'REV', name: 'Revelation', aliases: ['revelation', 'revelations', 'rev', 're', 'rv'] }
+      ];
+
+      // Preacher trigger cues
+      const PREACHER_CUE_REGEX = /\b(in the bible|let'?s check|let us check|open your bibles?|turn your bibles?|turn with me(?: to)?|turn to|let'?s turn(?: to)?|let'?s read|let us read|read with me|the bible says|scripture says|the word(?: of god)? says|it is written|as written in|according to|go to(?: the book of)?|let'?s look at|find in|book of)\b/i;
+
+      // Spoken number word conversion (e.g. "chapter three verse sixteen" -> "chapter 3 verse 16")
+      const SMALL_NUMS = {
+        one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9,
+        ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15,
+        sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19
+      };
+      const TENS_NUMS = {
+        twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90
+      };
+      const SPOKEN_NUM_RE = /\b(one hundred(?: and)?\s+)?(twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)(?:[-\s]+(one|two|three|four|five|six|seven|eight|nine))?\b|\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen)\b/gi;
+
+      function normalizeSpokenNumbers(text) {
+        if (!text) return '';
+        // Only convert spoken numbers near bible/chapter/verse/book cues to avoid mangling ordinary prose
+        return text.replace(/\b(chapter|verse|verses|psalms?|proverbs?|john|romans|matthew|mark|luke|acts|genesis|exodus|isaiah|corinthians|hebrews|james|peter|revelation)\b([^.;!?]{0,42})/gi, (whole) => {
+          return whole.replace(SPOKEN_NUM_RE, (m, h, t, o, s) => {
+            if (t) {
+              const val = (h ? 100 : 0) + TENS_NUMS[t.toLowerCase()] + (o ? SMALL_NUMS[o.toLowerCase()] : 0);
+              return String(val);
+            }
+            if (s) return String(SMALL_NUMS[s.toLowerCase()]);
+            return m;
+          });
+        });
+      }
+
+      const aliasToBook = new Map();
+      const allAliases = [];
+      for (const b of BIBLE_BOOKS) {
+        for (const a of b.aliases) {
+          aliasToBook.set(a, b);
+          allAliases.push(a);
+        }
+      }
+      allAliases.sort((a, b) => b.length - a.length);
+      const bookPattern = allAliases.map(a => a.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
+
+      const SCRIPTURE_REGEX = new RegExp(
+        '\\b(' + bookPattern + ')\\.?(?:\\s+chapter)?\\s+(\\d{1,3})(?:(?:\\s*[:v.]\\s*|\\s+verses?\\s+|\\s+vs\\.?\\s+)(\\d{1,3})(?:\\s*(?:-|–|to|through)\\s*(\\d{1,3}))?)?\\b',
+        'gi'
+      );
+
+      const STRICT_AMBIGUOUS = new Set(['is','am','he','me','no','so','in','go','re','or','us','we','be','do','to','ro','pr','ac','co','da','ep','es','ga','ge','gn','ha','hg','ho','jb','jd','je','jl','jm','jn','jr','la','le','lk','lv','mc','mk','ml','mr','mt','na','nb','ne','nm','nu','ob','pe','ph','pp','ps','rm','ru','rv','ti','zc','zp']);
+
+      function normalizeScriptureMatch(bookRaw, ch, v1, v2) {
+        const key = bookRaw.toLowerCase().replace(/\.$/, '').trim();
+        const book = aliasToBook.get(key);
+        if (!book) return null;
+        const chNum = parseInt(ch, 10);
+        if (isNaN(chNum) || chNum < 1 || chNum > 150) return null;
+        if (!v1 && STRICT_AMBIGUOUS.has(key)) return null;
+        let ref = `${book.name} ${chNum}`;
+        if (v1) {
+          const v1Num = parseInt(v1, 10);
+          ref += `:${v1Num}`;
+          if (v2) {
+            const v2Num = parseInt(v2, 10);
+            if (v2Num >= v1Num) ref += `-${v2Num}`;
+          }
+        }
+        return ref;
+      }
+
+      function extractScripturesFromText(text) {
+        if (!text) return [];
+        const prepped = normalizeSpokenNumbers(text);
+        const found = new Set();
+        SCRIPTURE_REGEX.lastIndex = 0;
+        let m;
+        while ((m = SCRIPTURE_REGEX.exec(prepped)) !== null) {
+          const norm = normalizeScriptureMatch(m[1], m[2], m[3], m[4]);
+          if (norm) found.add(norm);
+        }
+        return Array.from(found);
+      }
+
+      // ============================================================
+      // 2. HELPERS & SAFE STORAGE
+      // ============================================================
+      const STORAGE = {
+        SESSIONS: 'verbascript_sessions_v1',
+        PINNED: 'verbascript_pinned_v1',
+        CACHE: 'verbascript_scripture_cache_v1',
+        SETTINGS: 'verbascript_settings_v1',
+        THEME: 'verbascript_theme_v1'
+      };
+
+      function loadJSON(key, fallback) {
+        try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; }
+        catch (e) { return fallback; }
+      }
+      function saveJSON(key, val) {
+        try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+      }
+      function escapeHtml(str) {
+        return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+      }
+      function formatTime(sec) {
+        const s = Math.max(0, Math.floor(sec || 0));
+        return [Math.floor(s/3600), Math.floor((s%3600)/60), s%60].map(v => String(v).padStart(2,'0')).join(':');
+      }
+      function formatSrtTime(sec) {
+        const ms = Math.max(0, Math.round((sec || 0) * 1000));
+        const rMs = ms % 1000, tS = Math.floor(ms / 1000);
+        return `${String(Math.floor(tS/3600)).padStart(2,'0')}:${String(Math.floor((tS%3600)/60)).padStart(2,'0')}:${String(tS%60).padStart(2,'0')},${String(rMs).padStart(3,'0')}`;
+      }
+      function parseTimecode(tc) {
+        const p = tc.trim().replace(',', '.').split(':').map(Number);
+        if (p.length === 3) return p[0]*3600 + p[1]*60 + p[2];
+        if (p.length === 2) return p[0]*60 + p[1];
+        return parseFloat(tc) || 0;
+      }
+      function makeId() {
+        return 's_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+      }
+      function showToast(msg) {
+        const c = document.getElementById('toastContainer');
+        const el = document.createElement('div');
+        el.className = 'toast';
+        el.textContent = msg;
+        c.appendChild(el);
+        setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 220); }, 2800);
+      }
+      function copyText(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          return navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+        }
+        return fallbackCopy(text);
+      }
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); } finally { ta.remove(); }
+        return Promise.resolve();
+      }
+      function downloadFile(filename, content, mime) {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = filename;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      // ============================================================
+      // 3. STATE
+      // ============================================================
+      const state = {
+        mode: 'live',
+        sessionTitle: 'Untitled Transcript',
+        segments: [],
+        searchQuery: '',
+        searchCase: false,
+        searchRegex: false,
+        activeHitIndex: -1,
+        totalHits: 0,
+        liveRunning: false,
+        liveStartTime: 0,
+        liveTimerInterval: null,
+        recognition: null,
+        audioCtx: null,
+        analyser: null,
+        micStream: null,
+        waveRaf: null,
+        lastInterimText: '',
+        interimCommitTimer: null,
+        rollingSpeechContext: '',
+        cueArmedUntil: 0,
+        cueTimer: null,
+        lastAutoShownRef: '',
+        mediaFile: null,
+        mediaUrl: null,
+        activeMediaEl: null,
+        activeSegmentId: null,
+        scriptureCache: loadJSON(STORAGE.CACHE, {}),
+        pinnedScriptures: loadJSON(STORAGE.PINNED, []),
+        sessions: loadJSON(STORAGE.SESSIONS, []),
+        bannerScriptureData: null,
+        modalScriptureData: null,
+        settings: Object.assign({ geminiKey: '', geminiModel: 'gemini-2.5-flash', groqKey: '', openaiKey: '', persistKeys: false, translation: 'web' }, loadJSON(STORAGE.SETTINGS, {}))
+      };
+      let runtimeGeminiKey = state.settings.geminiKey || '';
+      let runtimeGroqKey = state.settings.groqKey || '';
+      let runtimeOpenaiKey = state.settings.openaiKey || '';
+
+      // ============================================================
+      // 4. DOM REFS
+      // ============================================================
+      const $ = (id) => document.getElementById(id);
+      const els = {
+        modeBtns: document.querySelectorAll('.mode-btn'),
+        panels: document.querySelectorAll('.mode-panel'),
+        sessionTitleInput: $('sessionTitleInput'),
+        statWords: $('statWords'),
+        statSegments: $('statSegments'),
+        statScriptures: $('statScriptures'),
+        offlineCountPill: $('offlineCountPill'),
+        sessionCountBadge: $('sessionCountBadge'),
+        themeLabel: $('themeLabel'),
+        landingView: $('landingView'),
+        studioView: $('studioView'),
+        btnLandingTheme: $('btnLandingTheme'),
+        btnLandingLaunch: $('btnLandingLaunch'),
+        btnHeroLaunch: $('btnHeroLaunch'),
+        btnHeroSpeaker: $('btnHeroSpeaker'),
+        btnHeroDownload: $('btnHeroDownload'),
+        btnCtaSpeaker: $('btnCtaSpeaker'),
+        btnCtaScripture: $('btnCtaScripture'),
+        btnFooterStudio: $('btnFooterStudio'),
+        btnBrandHome: $('btnBrandHome'),
+        audioInputSelect: $('audioInputSelect'),
+        audioOutputSelect: $('audioOutputSelect'),
+        btnScanDevices: $('btnScanDevices'),
+        btnCaptureSystem: $('btnCaptureSystem'),
+        btnTestSpeaker: $('btnTestSpeaker'),
+        connectedDeviceBadge: $('connectedDeviceBadge'),
+        outputSinkNote: $('outputSinkNote'),
+
+        // Preacher auto banner & cue
+        preacherLiveCard: $('preacherLiveCard'),
+        preacherCueLabel: $('preacherCueLabel'),
+        preacherRefTitle: $('preacherRefTitle'),
+        preacherTransBadge: $('preacherTransBadge'),
+        preacherVerseBody: $('preacherVerseBody'),
+        preacherMetaNote: $('preacherMetaNote'),
+        btnStageMode: $('btnStageMode'),
+        btnPinBanner: $('btnPinBanner'),
+        btnInsertBanner: $('btnInsertBanner'),
+        btnDismissBanner: $('btnDismissBanner'),
+        cueArmedBar: $('cueArmedBar'),
+        cuePhraseText: $('cuePhraseText'),
+        btnCancelCue: $('btnCancelCue'),
+
+        // Live
+        liveStatusPill: $('liveStatusPill'),
+        liveStatusText: $('liveStatusText'),
+        speechCompatNotice: $('speechCompatNotice'),
+        waveformCanvas: $('waveformCanvas'),
+        liveTimer: $('liveTimer'),
+        liveDbLevel: $('liveDbLevel'),
+        liveLangSelect: $('liveLangSelect'),
+        liveSpeakerInput: $('liveSpeakerInput'),
+        btnStartLive: $('btnStartLive'),
+        btnStopLive: $('btnStopLive'),
+        chkFastCommit: $('chkFastCommit'),
+        chkAutoPopup: $('chkAutoPopup'),
+        liveInterimText: $('liveInterimText'),
+
+        // Media
+        mediaDropzone: $('mediaDropzone'),
+        mediaFileInput: $('mediaFileInput'),
+        mediaPlayerWrap: $('mediaPlayerWrap'),
+        mediaFileName: $('mediaFileName'),
+        mediaFileMeta: $('mediaFileMeta'),
+        btnRemoveMedia: $('btnRemoveMedia'),
+        videoPlayer: $('videoPlayer'),
+        audioPlayer: $('audioPlayer'),
+        apiKeyStatusBadge: $('apiKeyStatusBadge'),
+        whisperProviderSelect: $('whisperProviderSelect'),
+        whisperLangInput: $('whisperLangInput'),
+        btnTranscribeMedia: $('btnTranscribeMedia'),
+        btnConfigureKeyInline: $('btnConfigureKeyInline'),
+        subtitleFileInput: $('subtitleFileInput'),
+        whisperProgress: $('whisperProgress'),
+
+        // Text
+        textFileInput: $('textFileInput'),
+        rawTextInput: $('rawTextInput'),
+        rawWordCount: $('rawWordCount'),
+        rawCharCount: $('rawCharCount'),
+        rawReadTime: $('rawReadTime'),
+        rawSpeakTime: $('rawSpeakTime'),
+        btnReplaceFromText: $('btnReplaceFromText'),
+        btnAppendFromText: $('btnAppendFromText'),
+
+        // Scripture
+        bibleTranslationSelect: $('bibleTranslationSelect'),
+        scriptureSearchForm: $('scriptureSearchForm'),
+        scriptureQueryInput: $('scriptureQueryInput'),
+        bibleBookSelect: $('bibleBookSelect'),
+        bibleChapterInput: $('bibleChapterInput'),
+        btnLoadChapter: $('btnLoadChapter'),
+        biblePackInput: $('biblePackInput'),
+        btnExportCache: $('btnExportCache'),
+        btnDownloadApp: $('btnDownloadApp'),
+        cacheStatsLabel: $('cacheStatsLabel'),
+        detectedCountLabel: $('detectedCountLabel'),
+        detectedChipsPanel: $('detectedChipsPanel'),
+        scriptureResultCard: $('scriptureResultCard'),
+        pinnedCountLabel: $('pinnedCountLabel'),
+        pinnedList: $('pinnedList'),
+
+        // Transcript
+        transcriptSearchInput: $('transcriptSearchInput'),
+        searchMatchCount: $('searchMatchCount'),
+        btnSearchCase: $('btnSearchCase'),
+        btnSearchRegex: $('btnSearchRegex'),
+        btnPrevHit: $('btnPrevHit'),
+        btnNextHit: $('btnNextHit'),
+        quickScriptureBar: $('quickScriptureBar'),
+        quickScriptureChips: $('quickScriptureChips'),
+        transcriptList: $('transcriptList'),
+        manualSegmentForm: $('manualSegmentForm'),
+        manualSegmentInput: $('manualSegmentInput'),
+
+        // Actions & Modals
+        btnCopyAll: $('btnCopyAll'),
+        btnExportMenu: $('btnExportMenu'),
+        exportDropdown: $('exportDropdown'),
+        btnClearTranscript: $('btnClearTranscript'),
+        btnSaveSession: $('btnSaveSession'),
+        btnOpenSessions: $('btnOpenSessions'),
+        btnOpenSettings: $('btnOpenSettings'),
+        btnThemeToggle: $('btnThemeToggle'),
+        settingsModal: $('settingsModal'),
+        geminiKeyInput: $('geminiKeyInput'),
+        geminiModelInput: $('geminiModelInput'),
+        groqKeyInput: $('groqKeyInput'),
+        openaiKeyInput: $('openaiKeyInput'),
+        chkPersistKeys: $('chkPersistKeys'),
+        btnClearCache: $('btnClearCache'),
+        btnSaveSettings: $('btnSaveSettings'),
+        sessionsModal: $('sessionsModal'),
+        sessionsList: $('sessionsList'),
+        scriptureModal: $('scriptureModal'),
+        scriptureModalTitle: $('scriptureModalTitle'),
+        modalTranslationSelect: $('modalTranslationSelect'),
+        scriptureModalBody: $('scriptureModalBody'),
+        scriptureModalSource: $('scriptureModalSource'),
+        btnProjectModalScripture: $('btnProjectModalScripture'),
+        btnPinModalScripture: $('btnPinModalScripture'),
+        btnInsertModalScripture: $('btnInsertModalScripture'),
+
+        // Stage Overlay
+        stageOverlay: $('stageOverlay'),
+        stageRef: $('stageRef'),
+        stageText: $('stageText'),
+        stageSub: $('stageSub'),
+        btnStageInvert: $('btnStageInvert'),
+        btnStageClose: $('btnStageClose')
+      };
+
+      // ============================================================
+      // 5. THEME, MODES & CACHE COUNTS
+      // ============================================================
+      function applyTheme(dark) {
+        document.documentElement.classList.toggle('dark', dark);
+        els.themeLabel.textContent = dark ? 'Light' : 'Dark';
+        if (els.btnLandingTheme) els.btnLandingTheme.textContent = dark ? 'Light' : 'Dark';
+        saveJSON(STORAGE.THEME, dark ? 'dark' : 'light');
+        if (!state.liveRunning) drawIdleWave();
+      }
+      applyTheme(loadJSON(STORAGE.THEME, 'light') === 'dark');
+      els.btnThemeToggle.addEventListener('click', () => {
+        applyTheme(!document.documentElement.classList.contains('dark'));
+      });
+
+      function setMode(mode) {
+        state.mode = mode;
+        els.modeBtns.forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+        els.panels.forEach(p => p.classList.toggle('hidden', p.id !== `panel-${mode}`));
+        if (mode === 'live') drawIdleWave();
+      }
+      els.modeBtns.forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
+
+      BIBLE_BOOKS.forEach(b => {
+        const opt = document.createElement('option');
+        opt.value = b.id; opt.textContent = b.name;
+        els.bibleBookSelect.appendChild(opt);
+      });
+      els.bibleBookSelect.value = 'JHN';
+      els.bibleChapterInput.value = '3';
+      els.bibleTranslationSelect.value = state.settings.translation || 'web';
+      els.modalTranslationSelect.value = state.settings.translation || 'web';
+
+      function updateOfflineCacheCount() {
+        const count = Object.keys(state.scriptureCache).length;
+        els.offlineCountPill.textContent = `${count} offline`;
+        els.cacheStatsLabel.textContent = `${count} cached`;
+      }
+
+      // ============================================================
+      // 6. REAL SCRIPTURE LOOKUP (OFFLINE CACHE FIRST -> LIVE API)
+      // ============================================================
+      function lookupInLocalCache(ref, translation) {
+        const keyExact = `${translation}::${ref.toLowerCase()}`;
+        if (state.scriptureCache[keyExact]) return state.scriptureCache[keyExact];
+        // Any translation fallback for offline use
+        const lower = ref.toLowerCase();
+        for (const k of Object.keys(state.scriptureCache)) {
+          if (k.endsWith(`::${lower}`)) return state.scriptureCache[k];
+        }
+        return null;
+      }
+
+      async function fetchScripture(ref, translation = 'web') {
+        const cleanRef = String(ref || '').trim();
+        if (!cleanRef) throw new Error('Enter a Bible reference.');
+        const cached = lookupInLocalCache(cleanRef, translation);
+        if (cached) return Object.assign({}, cached, { fromCache: true });
+
+        const url = `https://bible-api.com/${encodeURIComponent(cleanRef)}?translation=${encodeURIComponent(translation)}`;
+        const resp = await fetch(url);
+        if (!resp.ok) {
+          throw new Error(resp.status === 404 ? `Reference "${cleanRef}" not found.` : `HTTP ${resp.status}`);
+        }
+        const data = await resp.json();
+        if (data.error) throw new Error(data.error);
+        const normalized = {
+          reference: data.reference || cleanRef,
+          translation: (data.translation_id || translation).toUpperCase(),
+          translationName: data.translation_name || translation.toUpperCase(),
+          text: String(data.text || '').trim(),
+          verses: Array.isArray(data.verses) ? data.verses : []
+        };
+        state.scriptureCache[`${translation}::${cleanRef.toLowerCase()}`] = normalized;
+        state.scriptureCache[`${normalized.translation.toLowerCase()}::${normalized.reference.toLowerCase()}`] = normalized;
+        saveJSON(STORAGE.CACHE, state.scriptureCache);
+        updateOfflineCacheCount();
+        return Object.assign({}, normalized, { fromCache: false });
+      }
+
+      async function fetchChapter(bookId, chapter, translation = 'web') {
+        const ck = `CH::${translation}::${bookId}::${chapter}`;
+        if (state.scriptureCache[ck]) return Object.assign({}, state.scriptureCache[ck], { fromCache: true });
+        const url = `https://bible-api.com/data/${encodeURIComponent(translation)}/${encodeURIComponent(bookId)}/${encodeURIComponent(chapter)}`;
+        const resp = await fetch(url);
+        if (!resp.ok) throw new Error(resp.status === 404 ? 'Chapter not found.' : `HTTP ${resp.status}`);
+        const data = await resp.json();
+        const verses = Array.isArray(data.verses) ? data.verses : [];
+        const bObj = BIBLE_BOOKS.find(b => b.id === bookId);
+        const normalized = {
+          reference: `${bObj ? bObj.name : bookId} ${chapter}`,
+          translation: (data.translation?.identifier || translation).toUpperCase(),
+          translationName: data.translation?.name || translation.toUpperCase(),
+          text: verses.map(v => `${v.verse} ${v.text.trim()}`).join(' '),
+          verses
+        };
+        state.scriptureCache[ck] = normalized;
+        saveJSON(STORAGE.CACHE, state.scriptureCache);
+        updateOfflineCacheCount();
+        return Object.assign({}, normalized, { fromCache: false });
+      }
+
+      function formatVersesHtml(data) {
+        if (Array.isArray(data.verses) && data.verses.length > 0) {
+          return data.verses.map(v =>
+            `<span style="margin-right:6px;"><sup>${escapeHtml(v.verse)}</sup>${escapeHtml(String(v.text || '').trim())}</span>`
+          ).join('');
+        }
+        return escapeHtml(data.text || '');
+      }
+
+      // Auto-display live Preacher Scripture Banner
+      async function showPreacherBanner(ref, cueLabel = 'AUTO-DETECTED') {
+        if (!els.chkAutoPopup.checked) return;
+        const trans = els.bibleTranslationSelect.value || 'web';
+        els.preacherLiveCard.classList.remove('hidden');
+        els.preacherCueLabel.textContent = cueLabel;
+        els.preacherRefTitle.textContent = ref;
+        els.preacherTransBadge.textContent = trans.toUpperCase();
+        els.preacherVerseBody.textContent = 'Loading chapter and verse...';
+        els.preacherMetaNote.textContent = '';
+        state.bannerScriptureData = { reference: ref, translation: trans };
+
+        try {
+          const data = await fetchScripture(ref, trans);
+          state.bannerScriptureData = data;
+          els.preacherRefTitle.textContent = data.reference;
+          els.preacherTransBadge.textContent = data.translation;
+          els.preacherVerseBody.innerHTML = formatVersesHtml(data);
+          els.preacherMetaNote.textContent = data.fromCache
+            ? 'Loaded instantly from offline cache'
+            : `Fetched live from bible-api.com · saved offline (${data.translationName})`;
+        } catch (err) {
+          els.preacherVerseBody.textContent = `Reference detected (${ref}), but verse content is not cached offline and could not be fetched: ${err.message}`;
+          els.preacherMetaNote.textContent = 'Connect to internet once or import an offline Bible JSON pack in the Scriptures tab.';
+        }
+      }
+
+      // Scan live text for preacher cues + references
+      function detectPreacherAndScriptures(text, isInterim) {
+        if (!text) return;
+        const cueMatch = text.match(PREACHER_CUE_REGEX);
+        if (cueMatch) {
+          state.cueArmedUntil = Date.now() + 15000;
+          els.cuePhraseText.textContent = `"${cueMatch[0]}"`;
+          els.cueArmedBar.classList.remove('hidden');
+          if (state.cueTimer) clearTimeout(state.cueTimer);
+          state.cueTimer = setTimeout(() => els.cueArmedBar.classList.add('hidden'), 15000);
+        }
+
+        // Combine rolling context + current text so "Let's check" + "John chapter 3 verse 16" links seamlessly
+        const combined = (state.rollingSpeechContext + ' ' + text).slice(-260);
+        const refs = extractScripturesFromText(combined);
+        if (refs.length > 0) {
+          const latest = refs[refs.length - 1];
+          const isNew = latest !== state.lastAutoShownRef;
+          if (isNew || !isInterim) {
+            state.lastAutoShownRef = latest;
+            const label = Date.now() < state.cueArmedUntil ? 'PREACHER CUE' : 'AUTO-DETECTED';
+            els.cueArmedBar.classList.add('hidden');
+            state.cueArmedUntil = 0;
+            showPreacherBanner(latest, label);
+          }
+        }
+      }
+
+      els.btnCancelCue.addEventListener('click', () => {
+        state.cueArmedUntil = 0;
+        els.cueArmedBar.classList.add('hidden');
+      });
+      els.btnDismissBanner.addEventListener('click', () => els.preacherLiveCard.classList.add('hidden'));
+      els.btnPinBanner.addEventListener('click', () => {
+        if (state.bannerScriptureData && state.bannerScriptureData.text) togglePinScripture(state.bannerScriptureData);
+      });
+      els.btnInsertBanner.addEventListener('click', () => {
+        const d = state.bannerScriptureData;
+        if (d && d.text) {
+          addSegment({
+            start: state.activeMediaEl ? Math.floor(state.activeMediaEl.currentTime || 0) : 0,
+            end: state.activeMediaEl ? Math.floor(state.activeMediaEl.currentTime || 0) + 6 : 6,
+            speaker: `Scripture (${d.reference})`,
+            text: `${d.reference} (${d.translation}): ${d.text}`
+          });
+          showToast(`Inserted ${d.reference}`);
+        }
+      });
+
+      // Stage Projection View
+      function openStageProjection(data) {
+        if (!data) return;
+        els.stageRef.textContent = data.reference || '';
+        els.stageText.textContent = data.text || 'Verse text unavailable offline.';
+        els.stageSub.textContent = data.translationName ? `${data.translationName} (${data.translation})` : (data.translation || '');
+        els.stageOverlay.classList.remove('hidden');
+      }
+      els.btnStageMode.addEventListener('click', () => openStageProjection(state.bannerScriptureData));
+      els.btnProjectModalScripture.addEventListener('click', () => openStageProjection(state.modalScriptureData));
+      els.btnStageInvert.addEventListener('click', () => {
+        if (els.stageOverlay.style.background === 'rgb(255, 255, 255)') {
+          els.stageOverlay.style.background = '#000000';
+          els.stageOverlay.style.color = '#FFFFFF';
+        } else {
+          els.stageOverlay.style.background = '#FFFFFF';
+          els.stageOverlay.style.color = '#09090B';
+        }
+      });
+      els.btnStageClose.addEventListener('click', () => els.stageOverlay.classList.add('hidden'));
+
+      // ============================================================
+      // 7. REAL AUDIO WAVEFORM
+      // ============================================================
+      function drawIdleWave() {
+        const c = els.waveformCanvas;
+        const r = c.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        c.width = Math.max(300, Math.floor((r.width || 500) * dpr));
+        c.height = Math.floor((r.height || 108) * dpr);
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#09090B';
+        ctx.fillRect(0, 0, c.width, c.height);
+        ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+        ctx.lineWidth = 2 * dpr;
+        ctx.beginPath(); ctx.moveTo(0, c.height/2); ctx.lineTo(c.width, c.height/2); ctx.stroke();
+      }
+
+      async function startMicVisualizer() {
+        try {
+          if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+          const selId = els.audioInputSelect ? els.audioInputSelect.value : '';
+          const audioConstraint = selId ? { deviceId: { exact: selId } } : true;
+          state.micStream = await navigator.mediaDevices.getUserMedia({ audio: audioConstraint });
+          const track = state.micStream.getAudioTracks()[0];
+          if (track && els.connectedDeviceBadge) {
+            els.connectedDeviceBadge.textContent = track.label ? track.label.slice(0, 28) : 'Connected Input';
+          }
+          const AC = window.AudioContext || window.webkitAudioContext;
+          state.audioCtx = new AC();
+          const src = state.audioCtx.createMediaStreamSource(state.micStream);
+          state.analyser = state.audioCtx.createAnalyser();
+          state.analyser.fftSize = 512;
+          src.connect(state.analyser);
+          const data = new Uint8Array(state.analyser.fftSize);
+          const c = els.waveformCanvas, ctx = c.getContext('2d');
+
+          const loop = () => {
+            if (!state.liveRunning || !state.analyser) return;
+            state.waveRaf = requestAnimationFrame(loop);
+            state.analyser.getByteTimeDomainData(data);
+            const r = c.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+            const tw = Math.max(300, Math.floor((r.width || 500) * dpr)), th = Math.floor((r.height || 108) * dpr);
+            if (c.width !== tw || c.height !== th) { c.width = tw; c.height = th; }
+            ctx.fillStyle = '#09090B'; ctx.fillRect(0, 0, c.width, c.height);
+
+            let sq = 0;
+            for (let i = 0; i < data.length; i++) { const v = (data[i] - 128) / 128; sq += v * v; }
+            const rms = Math.sqrt(sq / data.length);
+            els.liveDbLevel.textContent = `${Math.max(-60, Math.round(20 * Math.log10(Math.max(rms, 0.0001))))} dBFS`;
+
+            ctx.lineWidth = 2 * dpr;
+            ctx.strokeStyle = rms > 0.03 ? '#FFFFFF' : '#71717A';
+            ctx.beginPath();
+            const sl = c.width / data.length;
+            for (let i = 0; i < data.length; i++) {
+              const y = ((data[i] / 128) * c.height) / 2;
+              if (i === 0) ctx.moveTo(0, y); else ctx.lineTo(i * sl, y);
+            }
+            ctx.stroke();
+          };
+          loop();
+        } catch (e) { els.liveDbLevel.textContent = 'Visualizer blocked'; }
+      }
+
+      function stopMicVisualizer() {
+        if (state.waveRaf) { cancelAnimationFrame(state.waveRaf); state.waveRaf = null; }
+        if (state.micStream) { state.micStream.getTracks().forEach(t => t.stop()); state.micStream = null; }
+        if (state.audioCtx) { state.audioCtx.close().catch(() => {}); state.audioCtx = null; }
+        state.analyser = null;
+        els.liveDbLevel.textContent = 'Mic idle';
+        drawIdleWave();
+      }
+
+      // ============================================================
+      // 8. FAST LIVE SPEECH RECOGNITION
+      // ============================================================
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        els.speechCompatNotice.classList.remove('hidden');
+        els.speechCompatNotice.innerHTML = 'Your browser does not support Web Speech API (<code>SpeechRecognition</code>). Open in <strong>Chrome</strong>, <strong>Edge</strong>, or <strong>Safari</strong> for live microphone transcription. Text, Video/Audio subtitle sync, and Offline Bible Packs work in every browser.';
+        els.btnStartLive.disabled = true;
+      }
+
+      function commitInterimNow() {
+        if (state.interimCommitTimer) { clearTimeout(state.interimCommitTimer); state.interimCommitTimer = null; }
+        const text = state.lastInterimText.trim();
+        if (!text) return;
+        state.lastInterimText = '';
+        const elapsed = Math.max(0, Math.round((Date.now() - state.liveStartTime) / 1000));
+        state.rollingSpeechContext = (state.rollingSpeechContext + ' ' + text).slice(-260);
+        addSegment({ start: elapsed, end: elapsed + 3, speaker: els.liveSpeakerInput.value.trim() || 'Preacher', text });
+        detectPreacherAndScriptures(text, false);
+        els.liveInterimText.textContent = 'Listening...';
+        els.liveInterimText.classList.add('muted');
+      }
+
+      function startLive() {
+        if (!SpeechRec) return showToast('SpeechRecognition not supported in this browser.');
+        try {
+          const rec = new SpeechRec();
+          rec.continuous = true;
+          rec.interimResults = true;
+          rec.maxAlternatives = 1;
+          rec.lang = els.liveLangSelect.value || 'en-US';
+          state.recognition = rec;
+          state.liveRunning = true;
+          state.liveStartTime = Date.now();
+          state.lastInterimText = '';
+          els.btnStartLive.disabled = true;
+          els.btnStopLive.disabled = false;
+          els.liveStatusPill.classList.add('live');
+          els.liveStatusText.textContent = 'Listening live';
+          els.liveInterimText.textContent = 'Listening... speak into your microphone.';
+          els.liveInterimText.classList.add('muted');
+
+          if (state.liveTimerInterval) clearInterval(state.liveTimerInterval);
+          state.liveTimerInterval = setInterval(() => {
+            els.liveTimer.textContent = formatTime((Date.now() - state.liveStartTime) / 1000);
+          }, 500);
+          startMicVisualizer();
+
+          rec.onresult = (event) => {
+            let interim = '';
+            for (let i = event.resultIndex; i < event.results.length; i++) {
+              const res = event.results[i];
+              const chunk = res[0].transcript.trim();
+              if (res.isFinal) {
+                if (state.interimCommitTimer) { clearTimeout(state.interimCommitTimer); state.interimCommitTimer = null; }
+                state.lastInterimText = '';
+                if (chunk) {
+                  const elapsed = Math.max(0, Math.round((Date.now() - state.liveStartTime) / 1000));
+                  state.rollingSpeechContext = (state.rollingSpeechContext + ' ' + chunk).slice(-260);
+                  addSegment({ start: elapsed, end: elapsed + 3, speaker: els.liveSpeakerInput.value.trim() || 'Preacher', text: chunk });
+                  detectPreacherAndScriptures(chunk, false);
+                }
+              } else {
+                interim += (interim ? ' ' : '') + chunk;
+              }
+            }
+            if (interim) {
+              state.lastInterimText = interim;
+              els.liveInterimText.textContent = interim;
+              els.liveInterimText.classList.remove('muted');
+              // Detect preacher cues & scriptures immediately during interim speech!
+              detectPreacherAndScriptures(interim, true);
+              if (els.chkFastCommit.checked) {
+                if (state.interimCommitTimer) clearTimeout(state.interimCommitTimer);
+                state.interimCommitTimer = setTimeout(commitInterimNow, 1300);
+              }
+            }
+          };
+
+          rec.onerror = (ev) => {
+            if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') {
+              showToast('Microphone permission denied.');
+              stopLive('Permission denied');
+            } else if (ev.error === 'network') {
+              showToast('Browser speech engine needs internet unless on-device dictation is enabled.');
+            }
+          };
+
+          rec.onend = () => {
+            if (state.liveRunning && state.recognition === rec) {
+              try { rec.start(); } catch (e) { stopLive('Stopped'); }
+            }
+          };
+
+          rec.start();
+          showToast('Live transcribing started.');
+        } catch (err) {
+          showToast(`Mic error: ${err.message}`);
+          stopLive('Error');
+        }
+      }
+
+      function stopLive(label = 'Stopped') {
+        if (state.interimCommitTimer) { clearTimeout(state.interimCommitTimer); state.interimCommitTimer = null; }
+        state.liveRunning = false;
+        if (state.recognition) { const r = state.recognition; state.recognition = null; try { r.stop(); } catch (e) {} }
+        if (state.liveTimerInterval) { clearInterval(state.liveTimerInterval); state.liveTimerInterval = null; }
+        stopMicVisualizer();
+        els.btnStartLive.disabled = false;
+        els.btnStopLive.disabled = true;
+        els.liveStatusPill.classList.remove('live');
+        els.liveStatusText.textContent = label;
+        els.liveInterimText.textContent = 'Stopped. Press "Start Live Transcribing" to resume.';
+        els.liveInterimText.classList.add('muted');
+      }
+
+      els.btnStartLive.addEventListener('click', startLive);
+      els.btnStopLive.addEventListener('click', () => stopLive('Stopped'));
+
+      // ============================================================
+      // 9. VIDEO / AUDIO + WHISPER + SUBTITLE PARSER
+      // ============================================================
+      function updateApiKeyBadge() {
+        const m = Boolean(runtimeGeminiKey.trim()), g = Boolean(runtimeGroqKey.trim()), o = Boolean(runtimeOpenaiKey.trim());
+        const parts = [];
+        if (m) parts.push('Gemini');
+        if (g) parts.push('Groq');
+        if (o) parts.push('OpenAI');
+        els.apiKeyStatusBadge.textContent = parts.length ? parts.join(' + ') + ' ready' : 'No API key';
+      }
+
+      function loadMediaFile(file) {
+        if (!file) return;
+        if (state.mediaUrl) URL.revokeObjectURL(state.mediaUrl);
+        state.mediaFile = file;
+        state.mediaUrl = URL.createObjectURL(file);
+        const isVid = file.type.startsWith('video/') || /\.(mp4|webm|mov|mkv|ogv)$/i.test(file.name);
+        els.mediaFileName.textContent = file.name;
+        els.mediaFileMeta.textContent = `(${(file.size / 1048576).toFixed(2)} MB)`;
+        els.mediaPlayerWrap.classList.remove('hidden');
+        if (isVid) {
+          els.videoPlayer.src = state.mediaUrl; els.videoPlayer.classList.remove('hidden');
+          els.audioPlayer.classList.add('hidden'); els.audioPlayer.src = '';
+          state.activeMediaEl = els.videoPlayer;
+        } else {
+          els.audioPlayer.src = state.mediaUrl; els.audioPlayer.classList.remove('hidden');
+          els.videoPlayer.classList.add('hidden'); els.videoPlayer.src = '';
+          state.activeMediaEl = els.audioPlayer;
+        }
+        if (state.sessionTitle === 'Untitled Transcript') {
+          state.sessionTitle = file.name.replace(/\.[^.]+$/, '');
+          els.sessionTitleInput.value = state.sessionTitle;
+        }
+        showToast(`Loaded ${file.name}`);
+      }
+
+      function attachMediaSync(el) {
+        el.addEventListener('timeupdate', () => {
+          const t = el.currentTime || 0;
+          const act = state.segments.find(s => t >= (s.start || 0) && t <= (s.end || (s.start || 0) + 5));
+          const nid = act ? act.id : null;
+          if (nid !== state.activeSegmentId) {
+            state.activeSegmentId = nid;
+            document.querySelectorAll('[data-seg-id]').forEach(c => c.classList.toggle('active', c.dataset.segId === nid));
+            if (act && els.chkAutoPopup.checked) {
+              const refs = extractScripturesFromText(act.text);
+              if (refs.length && refs[refs.length - 1] !== state.lastAutoShownRef) {
+                state.lastAutoShownRef = refs[refs.length - 1];
+                showPreacherBanner(state.lastAutoShownRef, 'VIDEO CUE');
+              }
+            }
+          }
+        });
+      }
+      attachMediaSync(els.videoPlayer);
+      attachMediaSync(els.audioPlayer);
+
+      els.mediaDropzone.addEventListener('click', () => els.mediaFileInput.click());
+      els.mediaFileInput.addEventListener('change', (e) => { if (e.target.files[0]) loadMediaFile(e.target.files[0]); });
+      ['dragenter','dragover'].forEach(ev => els.mediaDropzone.addEventListener(ev, (e) => { e.preventDefault(); els.mediaDropzone.classList.add('drag'); }));
+      ['dragleave','drop'].forEach(ev => els.mediaDropzone.addEventListener(ev, (e) => { e.preventDefault(); els.mediaDropzone.classList.remove('drag'); }));
+      els.mediaDropzone.addEventListener('drop', (e) => { if (e.dataTransfer.files[0]) loadMediaFile(e.dataTransfer.files[0]); });
+      els.btnRemoveMedia.addEventListener('click', () => {
+        if (state.mediaUrl) URL.revokeObjectURL(state.mediaUrl);
+        state.mediaFile = null; state.mediaUrl = null; state.activeMediaEl = null;
+        els.videoPlayer.src = ''; els.audioPlayer.src = '';
+        els.mediaPlayerWrap.classList.add('hidden');
+        els.mediaFileInput.value = '';
+      });
+
+      function fileToBase64(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => {
+            const res = String(reader.result || '');
+            const idx = res.indexOf(',');
+            resolve(idx >= 0 ? res.slice(idx + 1) : res);
+          };
+          reader.onerror = () => reject(new Error('Failed to read file bytes.'));
+          reader.readAsDataURL(file);
+        });
+      }
+
+      function parseGeminiTranscript(text) {
+        const lines = String(text || '').replace(/\r\n/g, '\n').split('\n').map(l => l.trim()).filter(Boolean);
+        const segs = [];
+        const lineRe = /^\[?(\d{1,2}:\d{2}(?::\d{2})?)\]?\s*(?:([^:]{1,30}):)?\s*(.+)$/;
+        for (const line of lines) {
+          const m = line.match(lineRe);
+          if (m) {
+            const st = parseTimecode(m[1]);
+            segs.push({ id: makeId(), start: st, end: st + 5, speaker: (m[2] || 'Speaker').trim(), text: m[3].trim() });
+          } else if (segs.length) {
+            segs[segs.length - 1].text += ' ' + line;
+          } else {
+            segs.push({ id: makeId(), start: 0, end: 5, speaker: 'Speaker', text: line });
+          }
+        }
+        return segs.length ? segs : splitTextToSegments(text);
+      }
+
+      els.btnTranscribeMedia.addEventListener('click', async () => {
+        if (!state.mediaFile) return showToast('Load a video or audio file first.');
+        const p = els.whisperProviderSelect.value;
+
+        // --- Google AI Studio (Gemini API) ---
+        if (p === 'gemini') {
+          const key = runtimeGeminiKey.trim();
+          if (!key) { showToast('Enter your Google AI Studio (Gemini) API key in Settings first.'); return openSettingsModal(); }
+          if (state.mediaFile.size / 1048576 > 20) return showToast('Inline Gemini upload limit is 20 MB. Compress or trim the clip first.');
+          const model = (state.settings.geminiModel || 'gemini-2.5-flash').trim();
+          const lang = els.whisperLangInput.value.trim();
+          const promptText = `Transcribe this audio verbatim${lang ? ` (primary language: ${lang})` : ''}. Return only timestamped lines in the exact format [MM:SS] Speaker: spoken words. Do not invent, summarize, or predict any words that are not clearly spoken.`;
+          const mime = state.mediaFile.type || 'audio/mp3';
+          els.whisperProgress.classList.remove('hidden');
+          els.whisperProgress.textContent = `Transcribing via Google AI Studio (${model})...`;
+          els.btnTranscribeMedia.disabled = true;
+          try {
+            const b64 = await fileToBase64(state.mediaFile);
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
+            const resp = await fetch(url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                contents: [{
+                  parts: [
+                    { text: promptText },
+                    { inline_data: { mime_type: mime, data: b64 } }
+                  ]
+                }]
+              })
+            });
+            if (!resp.ok) {
+              const errTxt = await resp.text().catch(() => '');
+              throw new Error(`HTTP ${resp.status}: ${errTxt.slice(0, 140) || resp.statusText}`);
+            }
+            const data = await resp.json();
+            const outText = data?.candidates?.[0]?.content?.parts?.map(pt => pt.text || '').join('\n').trim();
+            if (!outText) throw new Error('Gemini returned an empty transcription.');
+            state.segments = parseGeminiTranscript(outText);
+            renderTranscript();
+            const allRefs = extractScripturesFromText(state.segments.map(s => s.text).join('\n'));
+            if (allRefs.length) showPreacherBanner(allRefs[0], 'FOUND BY GEMINI');
+            showToast(`Gemini transcribed ${state.segments.length} segments.`);
+          } catch (err) {
+            showToast(`Gemini error: ${err.message}`);
+          } finally {
+            els.whisperProgress.classList.add('hidden');
+            els.whisperProgress.textContent = 'Uploading and transcribing...';
+            els.btnTranscribeMedia.disabled = false;
+          }
+          return;
+        }
+
+        if (state.mediaFile.size / 1048576 > 25) return showToast('File exceeds 25 MB Whisper limit.');
+        const isGroq = p.startsWith('groq');
+        const key = (isGroq ? runtimeGroqKey : runtimeOpenaiKey).trim();
+        if (!key) { showToast(`Enter your ${isGroq ? 'Groq' : 'OpenAI'} key first.`); return openSettingsModal(); }
+
+        const endpoint = isGroq ? 'https://api.groq.com/openai/v1/audio/transcriptions' : 'https://api.openai.com/v1/audio/transcriptions';
+        const model = p === 'groq-v3' ? 'whisper-large-v3' : p === 'groq' ? 'whisper-large-v3-turbo' : 'whisper-1';
+        const fd = new FormData();
+        fd.append('file', state.mediaFile); fd.append('model', model); fd.append('response_format', 'verbose_json');
+        const lang = els.whisperLangInput.value.trim(); if (lang) fd.append('language', lang);
+
+        els.whisperProgress.classList.remove('hidden'); els.btnTranscribeMedia.disabled = true;
+        try {
+          const resp = await fetch(endpoint, { method: 'POST', headers: { 'Authorization': `Bearer ${key}` }, body: fd });
+          if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+          const data = await resp.json();
+          if (Array.isArray(data.segments) && data.segments.length) {
+            state.segments = data.segments.map(s => ({ id: makeId(), start: Number(s.start)||0, end: Number(s.end)||(Number(s.start)||0)+4, speaker: 'Speaker', text: String(s.text||'').trim() })).filter(s => s.text);
+          } else if (data.text) {
+            state.segments = splitTextToSegments(data.text);
+          } else throw new Error('Empty API response.');
+          renderTranscript();
+          const allRefs = extractScripturesFromText(state.segments.map(s => s.text).join('\n'));
+          if (allRefs.length) showPreacherBanner(allRefs[0], 'FOUND IN MEDIA');
+          showToast(`Transcribed ${state.segments.length} segments.`);
+        } catch (err) { showToast(`Transcription failed: ${err.message}`); }
+        finally { els.whisperProgress.classList.add('hidden'); els.btnTranscribeMedia.disabled = false; }
+      });
+      els.btnConfigureKeyInline.addEventListener('click', openSettingsModal);
+
+      function parseSubtitleContent(content, filename = '') {
+        if (filename.toLowerCase().endsWith('.json')) {
+          try {
+            const p = JSON.parse(content);
+            const arr = Array.isArray(p.segments) ? p.segments : (Array.isArray(p) ? p : null);
+            if (arr) return arr.map(s => ({ id: makeId(), start: Number(s.start)||0, end: Number(s.end)||4, speaker: s.speaker||'Speaker', text: String(s.text||s||'').trim() })).filter(s => s.text);
+          } catch (e) {}
+        }
+        const norm = content.replace(/\r\n/g, '\n').replace(/^WEBVTT[^\n]*\n+/i, '').trim();
+        const segs = [];
+        for (const blk of norm.split(/\n{2,}/)) {
+          const lines = blk.split('\n').map(l => l.trim()).filter(Boolean);
+          const ti = lines.findIndex(l => /-->/.test(l));
+          if (ti !== -1) {
+            const [sStr, eStr] = lines[ti].split('-->').map(x => x.trim().split(' ')[0]);
+            const txt = lines.slice(ti + 1).join(' ').replace(/<[^>]+>/g, '').trim();
+            if (txt) segs.push({ id: makeId(), start: parseTimecode(sStr), end: parseTimecode(eStr), speaker: 'Speaker', text: txt });
+          }
+        }
+        return segs.length ? segs : splitTextToSegments(content);
+      }
+
+      function splitTextToSegments(text) {
+        let cur = 0;
+        return String(text || '').replace(/\r\n/g, '\n').split(/\n{2,}/).map(b => b.trim()).filter(Boolean).map(b => {
+          const d = Math.max(3, Math.round(b.split(/\s+/).length / 2.5));
+          const seg = { id: makeId(), start: cur, end: cur + d, speaker: 'Note', text: b };
+          cur += d; return seg;
+        });
+      }
+
+      els.subtitleFileInput.addEventListener('change', async (e) => {
+        const f = e.target.files[0]; if (!f) return;
+        state.segments = parseSubtitleContent(await f.text(), f.name);
+        renderTranscript();
+        showToast(`Imported ${state.segments.length} segments.`);
+        e.target.value = '';
+      });
+
+      // ============================================================
+      // 10. TEXT MODE
+      // ============================================================
+      function updateRawStats() {
+        const v = els.rawTextInput.value;
+        const w = v.trim() ? v.trim().split(/\s+/).length : 0;
+        els.rawWordCount.textContent = `${w.toLocaleString()} words`;
+        els.rawCharCount.textContent = `${v.length.toLocaleString()} chars`;
+        els.rawReadTime.textContent = `${w ? Math.max(1, Math.ceil(w/238)) : 0}m read`;
+        els.rawSpeakTime.textContent = `${w ? Math.max(1, Math.ceil(w/150)) : 0}m speak`;
+      }
+      els.rawTextInput.addEventListener('input', updateRawStats);
+      els.textFileInput.addEventListener('change', async (e) => {
+        const f = e.target.files[0]; if (!f) return;
+        els.rawTextInput.value = await f.text(); updateRawStats();
+        showToast(`Loaded ${f.name}`); e.target.value = '';
+      });
+      els.btnReplaceFromText.addEventListener('click', () => {
+        const v = els.rawTextInput.value.trim(); if (!v) return showToast('Paste or import text first.');
+        state.segments = parseSubtitleContent(v, v.includes('-->') ? 'a.srt' : 'a.txt');
+        renderTranscript();
+        const refs = extractScripturesFromText(v);
+        if (refs.length) showPreacherBanner(refs[0], 'DETECTED IN TEXT');
+        showToast(`Loaded ${state.segments.length} segments.`);
+      });
+      els.btnAppendFromText.addEventListener('click', () => {
+        const v = els.rawTextInput.value.trim(); if (!v) return showToast('Paste or import text first.');
+        state.segments = state.segments.concat(parseSubtitleContent(v, v.includes('-->') ? 'a.srt' : 'a.txt'));
+        renderTranscript();
+        const refs = extractScripturesFromText(v);
+        if (refs.length) showPreacherBanner(refs[0], 'DETECTED IN TEXT');
+        showToast('Appended text.');
+      });
+
+      // ============================================================
+      // 11. OFFLINE BIBLE PACK IMPORT / EXPORT / SAVE APP
+      // ============================================================
+      els.biblePackInput.addEventListener('change', async (e) => {
+        const f = e.target.files[0]; if (!f) return;
+        try {
+          const json = JSON.parse(await f.text());
+          const trans = (els.bibleTranslationSelect.value || 'web').toLowerCase();
+          let added = 0;
+          if (Array.isArray(json)) {
+            for (const item of json) {
+              const ref = String(item.reference || '').trim();
+              const txt = String(item.text || '').trim();
+              if (!ref || !txt) continue;
+              const t = String(item.translation || trans).toLowerCase();
+              state.scriptureCache[`${t}::${ref.toLowerCase()}`] = {
+                reference: ref, translation: t.toUpperCase(), translationName: item.translationName || t.toUpperCase(), text: txt, verses: item.verses || []
+              };
+              added++;
+            }
+          } else if (json && typeof json === 'object') {
+            for (const [k, v] of Object.entries(json)) {
+              if (typeof v === 'string') {
+                state.scriptureCache[`${trans}::${k.toLowerCase()}`] = {
+                  reference: k, translation: trans.toUpperCase(), translationName: `Offline Pack (${trans.toUpperCase()})`, text: v, verses: []
+                };
+                added++;
+              } else if (v && typeof v === 'object' && v.text) {
+                state.scriptureCache[k] = v;
+                added++;
+              }
+            }
+          }
+          saveJSON(STORAGE.CACHE, state.scriptureCache);
+          updateOfflineCacheCount();
+          showToast(`Imported ${added} offline scripture entries.`);
+        } catch (err) {
+          showToast(`Invalid JSON Bible pack: ${err.message}`);
+        }
+        e.target.value = '';
+      });
+
+      els.btnExportCache.addEventListener('click', () => {
+        const n = Object.keys(state.scriptureCache).length;
+        if (!n) return showToast('No cached scriptures to export yet.');
+        downloadFile('verbascript-offline-bible-cache.json', JSON.stringify(state.scriptureCache, null, 2), 'application/json;charset=utf-8');
+        showToast(`Exported ${n} cached entries.`);
+      });
+
+      els.btnDownloadApp.addEventListener('click', () => {
+        const html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+        downloadFile('VerbaScript-Offline.html', html, 'text/html;charset=utf-8');
+        showToast('Saved VerbaScript-Offline.html — double-click on your desktop to run offline.');
+      });
+
+      // Scripture Tab Lookup & Pinning
+      function renderScriptureCard(target, data) {
+        const isPinned = state.pinnedScriptures.some(p => p.reference === data.reference && p.translation === data.translation);
+        target.innerHTML = `
+          <div class="row-between" style="padding-bottom:10px; margin-bottom:10px; border-bottom:1px solid var(--border);">
+            <div>
+              <div style="font-size:15px; font-weight:800;">${escapeHtml(data.reference)}</div>
+              <div style="font-size:11px; color:var(--muted);">${escapeHtml(data.translationName)} (${escapeHtml(data.translation)})${data.fromCache ? ' · Offline cache' : ''}</div>
+            </div>
+            <div class="row" style="gap:5px;">
+              <button type="button" data-sc="project" class="btn btn-primary btn-sm">Project</button>
+              <button type="button" data-sc="pin" class="btn btn-sm">${isPinned ? 'Pinned' : 'Pin'}</button>
+              <button type="button" data-sc="copy" class="btn btn-sm">Copy</button>
+              <button type="button" data-sc="insert" class="btn btn-sm">Insert</button>
+            </div>
+          </div>
+          <p class="preacher-verse-text" style="font-size:15px;">${formatVersesHtml(data)}</p>
+        `;
+        target.querySelector('[data-sc="project"]').addEventListener('click', () => openStageProjection(data));
+        target.querySelector('[data-sc="copy"]').addEventListener('click', () => copyText(`${data.reference} (${data.translation})\n${data.text}`).then(() => showToast('Copied scripture.')));
+        target.querySelector('[data-sc="pin"]').addEventListener('click', () => { togglePinScripture(data); renderScriptureCard(target, data); });
+        target.querySelector('[data-sc="insert"]').addEventListener('click', () => {
+          addSegment({ start: 0, end: 6, speaker: `Scripture (${data.reference})`, text: `${data.reference} (${data.translation}): ${data.text}` });
+          showToast(`Inserted ${data.reference}.`);
+        });
+      }
+
+      function togglePinScripture(data) {
+        const i = state.pinnedScriptures.findIndex(p => p.reference === data.reference && p.translation === data.translation);
+        if (i >= 0) { state.pinnedScriptures.splice(i, 1); showToast(`Unpinned ${data.reference}.`); }
+        else { state.pinnedScriptures.unshift({ reference: data.reference, translation: data.translation, translationName: data.translationName, text: data.text.slice(0, 700), verses: (data.verses||[]).slice(0, 14) }); showToast(`Pinned ${data.reference}.`); }
+        saveJSON(STORAGE.PINNED, state.pinnedScriptures);
+        renderPinned();
+      }
+
+      function renderPinned() {
+        els.pinnedCountLabel.textContent = `${state.pinnedScriptures.length} saved`;
+        if (!state.pinnedScriptures.length) { els.pinnedList.textContent = 'No pinned scriptures yet.'; return; }
+        els.pinnedList.innerHTML = state.pinnedScriptures.map((p, i) => `
+          <div class="seg-card row-between" style="padding:9px 11px;">
+            <div style="flex:1; min-width:0; cursor:pointer;" data-open-pin="${i}">
+              <div style="font-weight:700; font-size:12px;">${escapeHtml(p.reference)} <span style="font-weight:400; color:var(--muted);">(${escapeHtml(p.translation)})</span></div>
+              <div style="font-size:11px; color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(p.text)}</div>
+            </div>
+            <button type="button" class="btn btn-sm" data-rm-pin="${i}">×</button>
+          </div>
+        `).join('');
+        els.pinnedList.querySelectorAll('[data-open-pin]').forEach(el => el.addEventListener('click', () => {
+          const p = state.pinnedScriptures[Number(el.dataset.openPin)];
+          if (p) openScriptureModal(p.reference, p.translation.toLowerCase());
+        }));
+        els.pinnedList.querySelectorAll('[data-rm-pin]').forEach(b => b.addEventListener('click', () => {
+          state.pinnedScriptures.splice(Number(b.dataset.rmPin), 1);
+          saveJSON(STORAGE.PINNED, state.pinnedScriptures); renderPinned();
+        }));
+      }
+
+      async function lookupInTab(ref) {
+        const trans = els.bibleTranslationSelect.value || 'web';
+        els.scriptureResultCard.textContent = `Loading ${ref} (${trans.toUpperCase()})...`;
+        try { renderScriptureCard(els.scriptureResultCard, await fetchScripture(ref, trans)); }
+        catch (err) { els.scriptureResultCard.textContent = err.message; }
+      }
+      els.scriptureSearchForm.addEventListener('submit', (e) => { e.preventDefault(); if (els.scriptureQueryInput.value.trim()) lookupInTab(els.scriptureQueryInput.value.trim()); });
+      els.btnLoadChapter.addEventListener('click', async () => {
+        const bid = els.bibleBookSelect.value, ch = Math.max(1, parseInt(els.bibleChapterInput.value, 10) || 1), t = els.bibleTranslationSelect.value || 'web';
+        els.scriptureResultCard.textContent = 'Loading chapter...';
+        try { renderScriptureCard(els.scriptureResultCard, await fetchChapter(bid, ch, t)); }
+        catch (err) { els.scriptureResultCard.textContent = err.message; }
+      });
+
+      async function openScriptureModal(ref, transOverride) {
+        const t = transOverride || els.modalTranslationSelect.value || 'web';
+        els.modalTranslationSelect.value = t;
+        els.scriptureModalTitle.textContent = ref;
+        els.scriptureModalBody.textContent = 'Loading...';
+        els.scriptureModal.classList.remove('hidden');
+        state.modalScriptureData = { reference: ref, translation: t };
+        try {
+          const data = await fetchScripture(ref, t);
+          state.modalScriptureData = data;
+          els.scriptureModalTitle.textContent = `${data.reference} (${data.translation})`;
+          els.scriptureModalBody.innerHTML = `<p class="preacher-verse-text">${formatVersesHtml(data)}</p>`;
+          els.scriptureModalSource.textContent = data.fromCache ? 'Offline cache' : 'bible-api.com (saved offline)';
+        } catch (err) {
+          els.scriptureModalBody.textContent = err.message;
+        }
+      }
+      els.modalTranslationSelect.addEventListener('change', () => {
+        if (state.modalScriptureData?.reference) openScriptureModal(state.modalScriptureData.reference, els.modalTranslationSelect.value);
+      });
+      els.btnPinModalScripture.addEventListener('click', () => { if (state.modalScriptureData?.text) togglePinScripture(state.modalScriptureData); });
+      els.btnInsertModalScripture.addEventListener('click', () => {
+        const d = state.modalScriptureData;
+        if (d?.text) {
+          addSegment({ start: 0, end: 6, speaker: `Scripture (${d.reference})`, text: `${d.reference} (${d.translation}): ${d.text}` });
+          els.scriptureModal.classList.add('hidden');
+          showToast(`Inserted ${d.reference}.`);
+        }
+      });
+
+      // ============================================================
+      // 12. TRANSCRIPT RENDERING & SEARCH
+      // ============================================================
+      function addSegment(seg) {
+        state.segments.push({ id: makeId(), start: Number(seg.start)||0, end: Number(seg.end)||(Number(seg.start)||0)+3, speaker: seg.speaker||'Speaker', text: String(seg.text||'').trim() });
+        renderTranscript();
+        els.transcriptList.scrollTop = els.transcriptList.scrollHeight;
+      }
+
+      function buildSearchRegex() {
+        const q = state.searchQuery.trim(); if (!q) return null;
+        try { return new RegExp(state.searchRegex ? q : q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), state.searchCase ? 'g' : 'gi'); }
+        catch (e) { return null; }
+      }
+
+      function formatSegText(raw, sRe, counter) {
+        const prepped = normalizeSpokenNumbers(raw);
+        const tokens = [];
+        SCRIPTURE_REGEX.lastIndex = 0;
+        let m, last = 0;
+        while ((m = SCRIPTURE_REGEX.exec(prepped)) !== null) {
+          const norm = normalizeScriptureMatch(m[1], m[2], m[3], m[4]);
+          if (norm) {
+            if (m.index > last) tokens.push({ t: 'txt', v: prepped.slice(last, m.index) });
+            tokens.push({ t: 'ref', v: m[0], r: norm });
+            last = m.index + m[0].length;
+          }
+        }
+        if (last < prepped.length) tokens.push({ t: 'txt', v: prepped.slice(last) });
+
+        const hl = (str) => {
+          if (!sRe) return escapeHtml(str);
+          let out = '', li = 0, hm;
+          sRe.lastIndex = 0;
+          while ((hm = sRe.exec(str)) !== null) {
+            if (!hm[0].length) break;
+            out += escapeHtml(str.slice(li, hm.index));
+            const idx = counter.c++;
+            out += `<mark class="hit${idx === state.activeHitIndex ? ' active' : ''}" data-hit="${idx}">${escapeHtml(hm[0])}</mark>`;
+            li = hm.index + hm[0].length;
+          }
+          return out + escapeHtml(str.slice(li));
+        };
+        return tokens.map(x => x.t === 'ref' ? `<span class="scripture-inline" data-lookup="${escapeHtml(x.r)}">${hl(x.v)}</span>` : hl(x.v)).join('');
+      }
+
+      function renderTranscript() {
+        const words = state.segments.reduce((a, s) => a + (s.text.trim() ? s.text.trim().split(/\s+/).length : 0), 0);
+        const refs = extractScripturesFromText(state.segments.map(s => s.text).join('\n'));
+        els.statWords.textContent = `${words.toLocaleString()} words`;
+        els.statSegments.textContent = `${state.segments.length} segs`;
+        els.statScriptures.textContent = `${refs.length} refs`;
+        els.detectedCountLabel.textContent = `${refs.length} found`;
+
+        if (refs.length) {
+          els.quickScriptureBar.classList.remove('hidden');
+          const html = refs.map(r => `<button type="button" class="chip-ref" data-chip="${escapeHtml(r)}">${escapeHtml(r)}</button>`).join('');
+          els.quickScriptureChips.innerHTML = html;
+          els.detectedChipsPanel.innerHTML = html;
+          els.quickScriptureChips.querySelectorAll('[data-chip]').forEach(b => b.addEventListener('click', () => openScriptureModal(b.dataset.chip)));
+          els.detectedChipsPanel.querySelectorAll('[data-chip]').forEach(b => b.addEventListener('click', () => { els.scriptureQueryInput.value = b.dataset.chip; lookupInTab(b.dataset.chip); }));
+        } else {
+          els.quickScriptureBar.classList.add('hidden');
+          els.detectedChipsPanel.textContent = 'No scripture references detected yet.';
+        }
+
+        if (!state.segments.length) {
+          state.totalHits = 0; els.searchMatchCount.textContent = '';
+          els.transcriptList.innerHTML = `
+            <div class="empty-state">
+              <div class="empty-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+              </div>
+              <strong style="color:var(--ink); font-size:14px;">No transcript yet</strong>
+              <p style="font-size:12px; max-width:290px; line-height:1.5; margin-top:6px;">
+                Start <strong>Live Talk</strong> to auto-detect preacher scriptures, load a <strong>Video / Audio</strong> file offline, or paste <strong>Text</strong>. Zero placeholder or predicted text.
+              </p>
+            </div>`;
+          return;
+        }
+
+        const sRe = buildSearchRegex();
+        const counter = { c: 0 };
+        els.transcriptList.innerHTML = state.segments.map(seg => `
+          <article class="seg-card${seg.id === state.activeSegmentId ? ' active' : ''}" data-seg-id="${seg.id}">
+            <div class="seg-top">
+              <div class="row" style="gap:8px;">
+                <button type="button" class="seg-time" data-seek="${seg.start}">${formatTime(seg.start)}</button>
+                <span class="seg-speaker" contenteditable="true" spellcheck="false" data-spk="${seg.id}">${escapeHtml(seg.speaker || 'Speaker')}</span>
+              </div>
+              <div class="row" style="gap:4px;">
+                <button type="button" class="btn btn-sm" data-cp="${seg.id}">Copy</button>
+                <button type="button" class="btn btn-sm" data-dl="${seg.id}">×</button>
+              </div>
+            </div>
+            <p class="seg-text">${formatSegText(seg.text, sRe, counter)}</p>
+          </article>
+        `).join('');
+
+        state.totalHits = counter.c;
+        if (state.searchQuery.trim()) {
+          if (!state.totalHits) els.searchMatchCount.textContent = '0';
+          else {
+            if (state.activeHitIndex < 0 || state.activeHitIndex >= state.totalHits) state.activeHitIndex = 0;
+            els.searchMatchCount.textContent = `${state.activeHitIndex + 1}/${state.totalHits}`;
+          }
+        } else { els.searchMatchCount.textContent = ''; state.activeHitIndex = -1; }
+
+        els.transcriptList.querySelectorAll('[data-seek]').forEach(b => b.addEventListener('click', () => {
+          const t = Number(b.dataset.seek) || 0;
+          if (state.activeMediaEl) { state.activeMediaEl.currentTime = t; state.activeMediaEl.play().catch(() => {}); }
+          else showToast(`Timestamp ${formatTime(t)}`);
+        }));
+        els.transcriptList.querySelectorAll('[data-lookup]').forEach(el => el.addEventListener('click', () => openScriptureModal(el.dataset.lookup)));
+        els.transcriptList.querySelectorAll('[data-spk]').forEach(el => el.addEventListener('blur', () => {
+          const s = state.segments.find(x => x.id === el.dataset.spk); if (s) s.speaker = el.textContent.trim() || 'Speaker';
+        }));
+        els.transcriptList.querySelectorAll('[data-cp]').forEach(b => b.addEventListener('click', () => {
+          const s = state.segments.find(x => x.id === b.dataset.cp);
+          if (s) copyText(`[${formatTime(s.start)}] ${s.speaker}: ${s.text}`).then(() => showToast('Segment copied.'));
+        }));
+        els.transcriptList.querySelectorAll('[data-dl]').forEach(b => b.addEventListener('click', () => {
+          state.segments = state.segments.filter(x => x.id !== b.dataset.dl); renderTranscript();
+        }));
+      }
+
+      els.transcriptSearchInput.addEventListener('input', (e) => { state.searchQuery = e.target.value; state.activeHitIndex = 0; renderTranscript(); });
+      function jumpHit(d) {
+        if (!state.totalHits) return;
+        state.activeHitIndex = (state.activeHitIndex + d + state.totalHits) % state.totalHits;
+        renderTranscript();
+        const el = els.transcriptList.querySelector(`[data-hit="${state.activeHitIndex}"]`);
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+      els.btnPrevHit.addEventListener('click', () => jumpHit(-1));
+      els.btnNextHit.addEventListener('click', () => jumpHit(1));
+      els.btnSearchCase.addEventListener('click', () => { state.searchCase = !state.searchCase; els.btnSearchCase.classList.toggle('btn-primary', state.searchCase); renderTranscript(); });
+      els.btnSearchRegex.addEventListener('click', () => { state.searchRegex = !state.searchRegex; els.btnSearchRegex.classList.toggle('btn-primary', state.searchRegex); renderTranscript(); });
+
+      els.manualSegmentForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const val = els.manualSegmentInput.value.trim(); if (!val) return;
+        const start = state.activeMediaEl ? Math.floor(state.activeMediaEl.currentTime || 0) : (state.segments.length ? state.segments[state.segments.length-1].end : 0);
+        addSegment({ start, end: start + 4, speaker: els.liveSpeakerInput.value.trim() || 'Note', text: val });
+        detectPreacherAndScriptures(val, false);
+        els.manualSegmentInput.value = '';
+      });
+
+      // ============================================================
+      // 13. EXPORT, SESSIONS & SETTINGS
+      // ============================================================
+      els.btnCopyAll.addEventListener('click', () => {
+        if (!state.segments.length) return showToast('Nothing to copy.');
+        copyText(state.segments.map(s => `[${formatTime(s.start)}] ${s.speaker}: ${s.text}`).join('\n\n')).then(() => showToast('Transcript copied.'));
+      });
+      els.btnExportMenu.addEventListener('click', (e) => { e.stopPropagation(); els.exportDropdown.classList.toggle('hidden'); });
+      document.addEventListener('click', () => els.exportDropdown.classList.add('hidden'));
+      els.exportDropdown.querySelectorAll('[data-export]').forEach(b => b.addEventListener('click', () => {
+        if (!state.segments.length) return showToast('Nothing to export.');
+        const f = b.dataset.export, base = (state.sessionTitle || 'transcript').replace(/[^a-z0-9-_]+/gi, '_').toLowerCase();
+        if (f === 'txt') downloadFile(`${base}.txt`, state.segments.map(s => `[${formatTime(s.start)}] ${s.speaker}: ${s.text}`).join('\n\n'), 'text/plain;charset=utf-8');
+        if (f === 'srt') downloadFile(`${base}.srt`, state.segments.map((s,i) => `${i+1}\n${formatSrtTime(s.start)} --> ${formatSrtTime(s.end)}\n${s.text}`).join('\n\n'), 'text/plain;charset=utf-8');
+        if (f === 'vtt') downloadFile(`${base}.vtt`, 'WEBVTT\n\n' + state.segments.map(s => `${formatSrtTime(s.start).replace(',','.')} --> ${formatSrtTime(s.end).replace(',','.')}\n${s.text}`).join('\n\n'), 'text/vtt;charset=utf-8');
+        if (f === 'md') {
+          const refs = extractScripturesFromText(state.segments.map(s => s.text).join('\n'));
+          downloadFile(`${base}.md`, `# ${state.sessionTitle}\n\n${refs.length ? '## Scriptures\n' + refs.map(r => `- ${r}`).join('\n') + '\n\n' : ''}## Transcript\n\n` + state.segments.map(s => `**[${formatTime(s.start)}] ${s.speaker}**  \n${s.text}`).join('\n\n'), 'text/markdown;charset=utf-8');
+        }
+        if (f === 'json') downloadFile(`${base}.json`, JSON.stringify({ title: state.sessionTitle, exportedAt: new Date().toISOString(), scriptures: extractScripturesFromText(state.segments.map(s => s.text).join('\n')), segments: state.segments }, null, 2), 'application/json;charset=utf-8');
+        showToast(`Exported ${base}.${f}`);
+      }));
+
+      els.btnClearTranscript.addEventListener('click', () => { state.segments = []; state.activeSegmentId = null; renderTranscript(); showToast('Transcript cleared.'); });
+      els.sessionTitleInput.addEventListener('input', (e) => { state.sessionTitle = e.target.value; });
+
+      function updateSessionBadge() { els.sessionCountBadge.textContent = String(state.sessions.length); }
+      els.btnSaveSession.addEventListener('click', () => {
+        if (!state.segments.length) return showToast('Add transcript content first.');
+        const sess = { id: 'sess_' + Date.now().toString(36), title: state.sessionTitle.trim() || 'Untitled Transcript', savedAt: new Date().toISOString(), segments: state.segments };
+        state.sessions.unshift(sess);
+        saveJSON(STORAGE.SESSIONS, state.sessions);
+        updateSessionBadge();
+        showToast(`Saved "${sess.title}".`);
+      });
+
+      function renderSessions() {
+        if (!state.sessions.length) { els.sessionsList.innerHTML = '<div style="text-align:center; color:var(--muted); padding:24px;">No saved sessions yet.</div>'; return; }
+        els.sessionsList.innerHTML = state.sessions.map((s, i) => `
+          <div class="seg-card row-between">
+            <div style="min-width:0; flex:1;">
+              <div style="font-weight:700; font-size:13px;">${escapeHtml(s.title)}</div>
+              <div style="font-size:11px; color:var(--muted);">${s.segments.length} segs · ${escapeHtml(new Date(s.savedAt).toLocaleString())}</div>
+            </div>
+            <div class="row">
+              <button type="button" class="btn btn-primary btn-sm" data-ls="${i}">Load</button>
+              <button type="button" class="btn btn-sm" data-ds="${i}">×</button>
+            </div>
+          </div>
+        `).join('');
+        els.sessionsList.querySelectorAll('[data-ls]').forEach(b => b.addEventListener('click', () => {
+          const s = state.sessions[Number(b.dataset.ls)];
+          if (s) { state.sessionTitle = s.title; els.sessionTitleInput.value = s.title; state.segments = s.segments.map(x => Object.assign({}, x)); renderTranscript(); els.sessionsModal.classList.add('hidden'); showToast(`Loaded "${s.title}".`); }
+        }));
+        els.sessionsList.querySelectorAll('[data-ds]').forEach(b => b.addEventListener('click', () => {
+          state.sessions.splice(Number(b.dataset.ds), 1); saveJSON(STORAGE.SESSIONS, state.sessions); updateSessionBadge(); renderSessions();
+        }));
+      }
+      els.btnOpenSessions.addEventListener('click', () => { renderSessions(); els.sessionsModal.classList.remove('hidden'); });
+
+      function openSettingsModal() {
+        els.geminiKeyInput.value = runtimeGeminiKey;
+        els.geminiModelInput.value = state.settings.geminiModel || 'gemini-2.5-flash';
+        els.groqKeyInput.value = runtimeGroqKey;
+        els.openaiKeyInput.value = runtimeOpenaiKey;
+        els.chkPersistKeys.checked = Boolean(state.settings.persistKeys);
+        els.settingsModal.classList.remove('hidden');
+      }
+      els.btnOpenSettings.addEventListener('click', openSettingsModal);
+      els.btnSaveSettings.addEventListener('click', () => {
+        runtimeGeminiKey = els.geminiKeyInput.value.trim();
+        runtimeGroqKey = els.groqKeyInput.value.trim();
+        runtimeOpenaiKey = els.openaiKeyInput.value.trim();
+        const persist = els.chkPersistKeys.checked;
+        state.settings.persistKeys = persist;
+        state.settings.geminiKey = persist ? runtimeGeminiKey : '';
+        state.settings.geminiModel = els.geminiModelInput.value.trim() || 'gemini-2.5-flash';
+        state.settings.groqKey = persist ? runtimeGroqKey : '';
+        state.settings.openaiKey = persist ? runtimeOpenaiKey : '';
+        state.settings.translation = els.bibleTranslationSelect.value || 'web';
+        saveJSON(STORAGE.SETTINGS, state.settings);
+        updateApiKeyBadge();
+        els.settingsModal.classList.add('hidden');
+        showToast('Settings saved.');
+      });
+      els.btnClearCache.addEventListener('click', () => {
+        state.scriptureCache = {}; saveJSON(STORAGE.CACHE, {}); updateOfflineCacheCount(); showToast('Scripture cache cleared.');
+      });
+
+      document.querySelectorAll('[data-close-modal]').forEach(b => b.addEventListener('click', () => {
+        const m = $(b.dataset.closeModal); if (m) m.classList.add('hidden');
+      }));
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          [els.settingsModal, els.sessionsModal, els.scriptureModal, els.stageOverlay].forEach(m => m.classList.add('hidden'));
+        }
+      });
+
+      // ============================================================
+      // 14. LANDING PAGE ROUTING & UNIVERSAL SPEAKER / AUDIO HUB
+      // ============================================================
+      function showLanding() {
+        els.studioView.classList.add('hidden');
+        els.landingView.classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+      function openStudio(targetMode = 'live', focusHub = false) {
+        els.landingView.classList.add('hidden');
+        els.studioView.classList.remove('hidden');
+        setMode(targetMode);
+        if (focusHub) {
+          refreshAudioDevices(false);
+          setTimeout(() => {
+            const hub = $('audioDeviceHub');
+            if (hub) hub.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }, 80);
+        } else {
+          window.scrollTo({ top: 0 });
+        }
+        drawIdleWave();
+      }
+
+      els.btnLandingTheme.addEventListener('click', () => applyTheme(!document.documentElement.classList.contains('dark')));
+      els.btnLandingLaunch.addEventListener('click', () => openStudio('live', false));
+      els.btnHeroLaunch.addEventListener('click', () => openStudio('live', false));
+      els.btnHeroSpeaker.addEventListener('click', () => openStudio('live', true));
+      els.btnCtaSpeaker.addEventListener('click', () => openStudio('live', true));
+      els.btnCtaScripture.addEventListener('click', () => openStudio('scripture', false));
+      els.btnFooterStudio.addEventListener('click', () => openStudio('live', false));
+      els.btnBrandHome.addEventListener('click', showLanding);
+      els.btnHeroDownload.addEventListener('click', () => {
+        const html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+        downloadFile('VerbaScript-Offline.html', html, 'text/html;charset=utf-8');
+        showToast('Saved VerbaScript-Offline.html — double-click on your desktop to run offline.');
+      });
+
+      // Audio Input & Output Speaker Enumeration
+      async function refreshAudioDevices(requestPermission = false) {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) {
+          els.outputSinkNote.textContent = 'Audio device listing not supported in this browser.';
+          return;
+        }
+        try {
+          if (requestPermission && navigator.mediaDevices.getUserMedia) {
+            const tmp = await navigator.mediaDevices.getUserMedia({ audio: true });
+            tmp.getTracks().forEach(t => t.stop());
+          }
+          const devices = await navigator.mediaDevices.enumerateDevices();
+          const inputs = devices.filter(d => d.kind === 'audioinput');
+          const outputs = devices.filter(d => d.kind === 'audiooutput');
+          const prevIn = els.audioInputSelect.value;
+          const prevOut = els.audioOutputSelect.value;
+
+          els.audioInputSelect.innerHTML = '<option value="">Default System Microphone</option>' +
+            inputs.map((d, i) => `<option value="${escapeHtml(d.deviceId)}">${escapeHtml(d.label || 'Audio Input ' + (i + 1))}</option>`).join('');
+          els.audioOutputSelect.innerHTML = '<option value="">Default System Speaker</option>' +
+            outputs.map((d, i) => `<option value="${escapeHtml(d.deviceId)}">${escapeHtml(d.label || 'Speaker Output ' + (i + 1))}</option>`).join('');
+
+          if (prevIn && inputs.some(d => d.deviceId === prevIn)) els.audioInputSelect.value = prevIn;
+          if (prevOut && outputs.some(d => d.deviceId === prevOut)) els.audioOutputSelect.value = prevOut;
+
+          const canSink = typeof HTMLMediaElement.prototype.setSinkId === 'function';
+          els.outputSinkNote.textContent = canSink
+            ? `${inputs.length} input(s), ${outputs.length} speaker(s) found`
+            : `${inputs.length} input(s) found (output routing uses Chrome/Edge)`;
+
+          if (requestPermission) showToast(`Found ${inputs.length} input(s) and ${outputs.length} speaker output(s).`);
+        } catch (err) {
+          showToast(`Device scan error: ${err.message}`);
+        }
+      }
+
+      async function applyOutputSpeaker() {
+        const sinkId = els.audioOutputSelect.value;
+        const targets = [els.videoPlayer, els.audioPlayer];
+        for (const el of targets) {
+          if (el && typeof el.setSinkId === 'function') {
+            try { await el.setSinkId(sinkId || 'default'); } catch (e) {}
+          }
+        }
+        if (sinkId) {
+          const label = els.audioOutputSelect.options[els.audioOutputSelect.selectedIndex]?.textContent || 'Selected Speaker';
+          showToast(`Output routed to ${label}`);
+        }
+      }
+
+      async function captureSystemOrTabAudio() {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
+          return showToast('System/tab audio capture requires Chrome or Edge on desktop.');
+        }
+        try {
+          const stream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
+          const audioTracks = stream.getAudioTracks();
+          if (!audioTracks.length) {
+            stream.getTracks().forEach(t => t.stop());
+            return showToast('No audio track shared. Check "Share audio" when selecting a tab/window.');
+          }
+          stopMicVisualizer();
+          state.micStream = stream;
+          const AC = window.AudioContext || window.webkitAudioContext;
+          state.audioCtx = new AC();
+          const src = state.audioCtx.createMediaStreamSource(stream);
+          state.analyser = state.audioCtx.createAnalyser();
+          state.analyser.fftSize = 512;
+          src.connect(state.analyser);
+          state.liveRunning = true;
+          els.connectedDeviceBadge.textContent = 'System / Tab Audio';
+          els.liveStatusPill.classList.add('live');
+          els.liveStatusText.textContent = 'Monitoring Speaker';
+          els.btnStopLive.disabled = false;
+
+          const data = new Uint8Array(state.analyser.fftSize);
+          const c = els.waveformCanvas, ctx = c.getContext('2d');
+          const loop = () => {
+            if (!state.liveRunning || !state.analyser) return;
+            state.waveRaf = requestAnimationFrame(loop);
+            state.analyser.getByteTimeDomainData(data);
+            const r = c.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+            const tw = Math.max(300, Math.floor((r.width || 500) * dpr)), th = Math.floor((r.height || 108) * dpr);
+            if (c.width !== tw || c.height !== th) { c.width = tw; c.height = th; }
+            ctx.fillStyle = '#09090B'; ctx.fillRect(0, 0, c.width, c.height);
+            let sq = 0;
+            for (let i = 0; i < data.length; i++) { const v = (data[i] - 128) / 128; sq += v * v; }
+            const rms = Math.sqrt(sq / data.length);
+            els.liveDbLevel.textContent = `${Math.max(-60, Math.round(20 * Math.log10(Math.max(rms, 0.0001))))} dBFS`;
+            ctx.lineWidth = 2 * dpr;
+            ctx.strokeStyle = rms > 0.03 ? '#FFFFFF' : '#71717A';
+            ctx.beginPath();
+            const sl = c.width / data.length;
+            for (let i = 0; i < data.length; i++) {
+              const y = ((data[i] / 128) * c.height) / 2;
+              if (i === 0) ctx.moveTo(0, y); else ctx.lineTo(i * sl, y);
+            }
+            ctx.stroke();
+          };
+          loop();
+          audioTracks[0].addEventListener('ended', () => stopLive('Speaker ended'));
+          showToast('Connected to system/tab speaker audio.');
+        } catch (err) {
+          showToast(`Capture cancelled: ${err.message}`);
+        }
+      }
+
+      async function playSpeakerTestTone() {
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          const ctx = new AC();
+          const sinkId = els.audioOutputSelect.value;
+          if (sinkId && typeof ctx.setSinkId === 'function') {
+            try { await ctx.setSinkId(sinkId); } catch (e) {}
+          }
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = 523.25; // clean C5 chime
+          gain.gain.setValueAtTime(0.001, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.14, ctx.currentTime + 0.04);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.45);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.48);
+          setTimeout(() => ctx.close().catch(() => {}), 600);
+          showToast('Speaker test tone played.');
+        } catch (err) {
+          showToast(`Audio test error: ${err.message}`);
+        }
+      }
+
+      els.btnScanDevices.addEventListener('click', () => refreshAudioDevices(true));
+      els.btnCaptureSystem.addEventListener('click', captureSystemOrTabAudio);
+      els.btnTestSpeaker.addEventListener('click', playSpeakerTestTone);
+      els.audioOutputSelect.addEventListener('change', applyOutputSpeaker);
+      els.audioInputSelect.addEventListener('change', () => {
+        const label = els.audioInputSelect.options[els.audioInputSelect.selectedIndex]?.textContent || 'Default Input';
+        els.connectedDeviceBadge.textContent = label.slice(0, 28);
+        if (state.liveRunning) {
+          stopMicVisualizer();
+          startMicVisualizer();
+        }
+        showToast(`Input set to ${label}`);
+      });
+      if (navigator.mediaDevices && navigator.mediaDevices.addEventListener) {
+        navigator.mediaDevices.addEventListener('devicechange', () => refreshAudioDevices(false));
+      }
+
+      // ============================================================
+      // 15. PWA MANIFEST, INSTALL PROMPT & MOBILE NAVIGATION
+      // ============================================================
+      let deferredInstallPrompt = null;
+      const appIconSvg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='44' fill='%2309090B'/%3E%3Cg stroke='%23FFFFFF' stroke-width='13' stroke-linecap='round'%3E%3Cpath d='M36 96h12M66 64v64M96 42v108M126 70v52M156 96h-12'/%3E%3C/g%3E%3C/svg%3E";
+      try {
+        const manifest = {
+          name: 'VerbaScript — Pro Transcriber & Scripture Display',
+          short_name: 'VerbaScript',
+          description: 'Offline-ready monochrome transcriber and live preacher scripture display.',
+          start_url: '.',
+          display: 'standalone',
+          background_color: '#09090B',
+          theme_color: '#09090B',
+          icons: [{ src: appIconSvg, sizes: '192x192 512x512', type: 'image/svg+xml', purpose: 'any maskable' }]
+        };
+        const mBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        const mLink = document.createElement('link');
+        mLink.rel = 'manifest';
+        mLink.href = URL.createObjectURL(mBlob);
+        document.head.appendChild(mLink);
+      } catch (e) {}
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        const wrap = $('nativeInstallWrap');
+        if (wrap) wrap.classList.remove('hidden');
+      });
+
+      function openInstallModal() {
+        const m = $('installModal');
+        if (m) m.classList.remove('hidden');
+      }
+      ['btnLandingInstall', 'btnHeroInstall', 'btnStudioInstall'].forEach(id => {
+        const el = $(id);
+        if (el) el.addEventListener('click', openInstallModal);
+      });
+      const btnNative = $('btnNativeInstallNow');
+      if (btnNative) {
+        btnNative.addEventListener('click', async () => {
+          if (!deferredInstallPrompt) return;
+          deferredInstallPrompt.prompt();
+          await deferredInstallPrompt.userChoice.catch(() => {});
+          deferredInstallPrompt = null;
+          $('nativeInstallWrap')?.classList.add('hidden');
+          $('installModal')?.classList.add('hidden');
+        });
+      }
+      const btnModalDl = $('btnModalDownloadHtml');
+      if (btnModalDl) {
+        btnModalDl.addEventListener('click', () => {
+          const html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+          downloadFile('VerbaScript-Offline.html', html, 'text/html;charset=utf-8');
+          showToast('Downloaded VerbaScript-Offline.html');
+        });
+      }
+
+      // Sync theme-color meta tag on Light/Dark switch
+      const origApplyTheme = applyTheme;
+      // Mobile bottom tab navigation
+      const mobTabs = document.querySelectorAll('.mob-tab');
+      mobTabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+          const target = tab.dataset.mobMode;
+          mobTabs.forEach(t => t.classList.toggle('active', t === tab));
+          if (target === 'transcript') {
+            const rightCol = document.querySelector('.right-col');
+            if (rightCol) rightCol.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          } else {
+            setMode(target);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }
+        });
+      });
+
+      // Keep Escape closing installModal too
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') $('installModal')?.classList.add('hidden');
+      });
+
+      // Init
+      updateApiKeyBadge();
+      updateSessionBadge();
+      updateOfflineCacheCount();
+      updateRawStats();
+      renderPinned();
+      renderTranscript();
+      setMode('live');
+      refreshAudioDevices(false);
+      window.addEventListener('resize', () => { if (!state.liveRunning) drawIdleWave(); });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+{
+  "name": "VerbaScript",
+  "description": "Offline-ready monochrome transcriber and live preacher scripture display for desktop and mobile.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
